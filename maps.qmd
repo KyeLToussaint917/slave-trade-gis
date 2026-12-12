@@ -1,0 +1,320 @@
+---
+title: "Maps of the Trans-Atlantic Slave Trade"
+---
+
+```{python}
+import numpy as np
+import pandas as pd
+import folium
+from folium import plugins
+import plotly.express as px
+import _common as c
+
+d = c.load_voyages()
+
+TILES = "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"
+ATTR = "Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ"
+ATL_CENTER = [8, -25]
+
+
+def base_map(zoom=3, center=ATL_CENTER, height=580, tiles=TILES):
+    fig = folium.Figure(width="100%", height=height)
+    m = folium.Map(location=center, zoom_start=zoom, tiles=tiles, attr=ATTR, control_scale=True,
+                   world_copy_jump=True).add_to(fig)
+    return fig, m
+
+
+def width(v, vmax, wmax=14, wmin=0.6):
+    return wmin + (wmax - wmin) * np.sqrt(v / vmax)
+
+
+def legend_html(title, items):
+    rows = "".join(
+        f'<div><span style="display:inline-block;width:12px;height:12px;background:{col};'
+        f'margin-right:6px;border-radius:2px"></span>{lab}</div>' for lab, col in items)
+    return (f'<div style="position:fixed;bottom:24px;left:24px;z-index:9999;background:white;'
+            f'padding:8px 10px;border:1px solid #ccc;border-radius:6px;font:12px sans-serif;'
+            f'box-shadow:0 1px 4px rgba(0,0,0,.2)"><b>{title}</b>{rows}</div>')
+
+
+REGION_COL = dict(zip(c.EMBARK_ORDER, ["#1b9e77", "#d95f02", "#7570b3", "#e7298a",
+                                       "#66a61e", "#e6ab02", "#a6761d", "#1f78b4"]))
+```
+
+All maps are interactive: pan, zoom, hover or click a line or circle for details,
+and use the layer control (top right) to switch layers on and off. Line width and
+circle area are proportional to the number of people.
+
+## Map 1: The Middle Passage, region to region {#map-flows}
+
+Each arc is a great-circle route from an African region of embarkation to a
+region of landing in the Americas, coloured by the African region. The 80
+largest flows are shown.
+
+```{python}
+#| label: map-region-flows
+f = d[(d.emb_geo != "none") & (d.dis_geo != "none") & d.embark_region.isin(c.EMBARK_ORDER)]
+od = (f.groupby(["embark_region", "disembark_region"])
+        .agg(people=("embarked", "sum"), landed=("disembarked", "sum"), voyages=("VOYAGEID", "size"))
+        .reset_index().nlargest(80, "people"))
+g = c.gazetteer()
+reg_e = g[(g.level == "region") & (g.role == "embark")].set_index("name")
+reg_d = g[(g.level == "region") & (g.role == "disembark")].set_index("name")
+od = od[od.disembark_region.isin(reg_d.index)]
+
+fig, m = base_map()
+vmax = od.people.max()
+for _, r in od.sort_values("people").iterrows():
+    a, b = reg_e.loc[r.embark_region], reg_d.loc[r.disembark_region]
+    folium.PolyLine(
+        c.great_circle(a.lat, a.lon, b.lat, b.lon),
+        weight=width(r.people, vmax), color=REGION_COL[r.embark_region], opacity=0.55,
+        tooltip=(f"<b>{r.embark_region}</b> → <b>{r.disembark_region}</b><br>"
+                 f"{r.people:,.0f} embarked · {r.landed:,.0f} landed<br>{r.voyages:,} voyages"),
+    ).add_to(m)
+
+tot_e = f.groupby("embark_region").embarked.sum()
+for reg, row in reg_e.loc[c.EMBARK_ORDER].iterrows():
+    folium.CircleMarker([row.lat, row.lon], radius=4 + 18 * np.sqrt(tot_e.get(reg, 0) / tot_e.max()),
+                        color="black", weight=1, fill=True, fill_color=REGION_COL[reg], fill_opacity=0.9,
+                        tooltip=f"<b>{reg}</b><br>{tot_e.get(reg, 0):,.0f} embarked (mapped voyages)").add_to(m)
+m.get_root().html.add_child(folium.Element(legend_html("African region", REGION_COL.items())))
+fig
+```
+
+The map shows two distinct systems. A **North Atlantic** system ran from Upper
+Guinea, the Gold Coast and the Bights of Benin and Biafra to the Caribbean and
+North America. A **South Atlantic** system ran from West Central Africa and the
+Bight of Benin to Brazil, and it was the larger of the two.
+
+## Map 2: Port-to-port routes by period {#map-periods}
+
+Use the layer control to view one period at a time. Each layer shows the 120
+largest port-to-port routes in that period.
+
+```{python}
+#| label: map-period-flows
+f = d[(d.emb_geo != "none") & (d.dis_geo != "none")].copy()
+f["e_key"] = f.embark_port.where(f.emb_geo == "port", f.embark_region)
+f["d_key"] = f.disembark_port.where(f.dis_geo == "port", f.disembark_region)
+grp = (f.groupby(["period", "e_key", "d_key"], observed=True)
+         .agg(people=("embarked", "sum"), voyages=("VOYAGEID", "size"),
+              elat=("emb_lat", "first"), elon=("emb_lon", "first"),
+              dlat=("dis_lat", "first"), dlon=("dis_lon", "first"))
+         .reset_index())
+vmax = grp.groupby("period", observed=True).people.max().max()
+periods = list(grp.period.cat.categories)
+pal = px.colors.sample_colorscale("Plasma", [i / (len(periods) - 1) * 0.9 for i in range(len(periods))])
+
+fig, m = base_map()
+for i, (p, col) in enumerate(zip(periods, pal)):
+    fg = folium.FeatureGroup(name=f"{p}", overlay=False, show=(p == "1751-1800"))
+    sub = grp[grp.period == p].nlargest(120, "people").sort_values("people")
+    for _, r in sub.iterrows():
+        folium.PolyLine(c.great_circle(r.elat, r.elon, r.dlat, r.dlon),
+                        weight=width(r.people, vmax, wmax=12), color=col, opacity=0.6,
+                        tooltip=f"<b>{p}</b><br>{r.e_key} → {r.d_key}<br>{r.people:,.0f} people · {r.voyages:,} voyages",
+                        ).add_to(fg)
+    fg.add_to(m)
+folium.LayerControl(collapsed=False).add_to(m)
+fig
+```
+
+Flipping through the layers shows the network move: from the Spanish Caribbean
+and Brazil in the early trade, to Jamaica, Barbados and Saint-Domingue in the
+eighteenth century, and finally to Brazil and Cuba in the illegal trade after 1807.
+
+## Map 3: Where people were taken from (African coast) {#map-embark}
+
+```{python}
+#| label: map-embark
+f = d[d.emb_geo != "none"]
+t = (f.groupby(["embark_port", "embark_region", "emb_geo"])
+       .agg(people=("embarked", "sum"), voyages=("VOYAGEID", "size"),
+            lat=("emb_lat", "first"), lon=("emb_lon", "first"),
+            y0=("year", "min"), y1=("year", "max"))
+       .reset_index().query("people > 0"))
+fig, m = base_map(zoom=4, center=[2, 5])
+vmax = t.people.max()
+for _, r in t.sort_values("people", ascending=False).iterrows():
+    col = REGION_COL.get(r.embark_region, "#777")
+    folium.CircleMarker(
+        [r.lat, r.lon], radius=2 + 30 * np.sqrt(r.people / vmax), color=col, weight=1,
+        fill=True, fill_color=col, fill_opacity=0.45 if r.emb_geo == "port" else 0.15,
+        dash_array=None if r.emb_geo == "port" else "4",
+        tooltip=(f"<b>{r.embark_port}</b> ({r.embark_region})<br>{r.people:,.0f} people embarked<br>"
+                 f"{r.voyages:,} voyages, {r.y0:.0f}–{r.y1:.0f}"
+                 + ("<br><i>region-level location</i>" if r.emb_geo == "region" else "")),
+    ).add_to(m)
+m.get_root().html.add_child(folium.Element(legend_html("African region", REGION_COL.items())))
+fig
+```
+
+Dashed, faint circles are captives recorded only to a **region** ("Gold Coast,
+port unspecified") and are drawn at the region's representative point.
+
+## Map 4: Where people were landed (the Americas) {#map-landing}
+
+```{python}
+#| label: map-landing
+f = d[d.dis_geo != "none"]
+t = (f.groupby(["disembark_port", "disembark_region", "disembark_broad"])
+       .agg(people=("disembarked", "sum"), voyages=("VOYAGEID", "size"),
+            lat=("dis_lat", "first"), lon=("dis_lon", "first"))
+       .reset_index().query("people > 0"))
+broad = sorted(t.disembark_broad.dropna().unique())
+BCOL = dict(zip(broad, px.colors.qualitative.Bold))
+fig, m = base_map(zoom=3, center=[5, -60])
+heat = folium.FeatureGroup(name="Heat map", show=False)
+plugins.HeatMap(t[["lat", "lon", "people"]].values.tolist(), radius=22, blur=18,
+                max_zoom=6).add_to(heat)
+circles = folium.FeatureGroup(name="Proportional circles")
+vmax = t.people.max()
+for _, r in t.sort_values("people", ascending=False).iterrows():
+    col = BCOL.get(r.disembark_broad, "#777")
+    folium.CircleMarker([r.lat, r.lon], radius=2 + 30 * np.sqrt(r.people / vmax), color=col, weight=1,
+                        fill=True, fill_color=col, fill_opacity=0.45,
+                        tooltip=f"<b>{r.disembark_port}</b><br>{r.disembark_region}<br>"
+                                f"{r.people:,.0f} landed · {r.voyages:,} voyages").add_to(circles)
+circles.add_to(m)
+heat.add_to(m)
+folium.LayerControl(collapsed=False).add_to(m)
+m.get_root().html.add_child(folium.Element(legend_html("Broad region", BCOL.items())))
+fig
+```
+
+**Salvador da Bahia** and **Rio de Janeiro** were the two largest landing places
+in the Americas. Toggle the **Heat map** layer to see the density of arrivals,
+which is concentrated in the eastern Caribbean, Jamaica, Hispaniola, Cuba and
+coastal Brazil.
+
+## Map 5: Where the voyages were organised {#map-depart}
+
+```{python}
+#| label: map-depart
+f = d[d.dep_geo != "none"]
+t = (f.groupby(["depart_port", "depart_broad"])
+       .agg(people=("embarked", "sum"), voyages=("VOYAGEID", "size"),
+            lat=("dep_lat", "first"), lon=("dep_lon", "first"))
+       .reset_index().query("voyages >= 5"))
+DCOL = {"Europe": "#457b9d", "Brazil": "#2a9d8f", "Mainland North America": "#8d5fd3",
+        "Caribbean": "#e76f51", "Africa": "#b5651d", "Spanish Mainland America": "#f4a261"}
+fig, m = base_map(zoom=3, center=[25, -30])
+vmax = t.people.max()
+for _, r in t.sort_values("people", ascending=False).iterrows():
+    col = DCOL.get(r.depart_broad, "#777")
+    folium.CircleMarker([r.lat, r.lon], radius=2 + 28 * np.sqrt(r.people / vmax), color=col, weight=1,
+                        fill=True, fill_color=col, fill_opacity=0.5,
+                        tooltip=f"<b>{r.depart_port}</b><br>{r.voyages:,} voyages<br>"
+                                f"{r.people:,.0f} people embarked by these voyages").add_to(m)
+m.get_root().html.add_child(folium.Element(legend_html("Region of departure",
+                                                       [(k, v) for k, v in DCOL.items() if k in set(t.depart_broad)])))
+fig
+```
+
+## Map 6: The "triangular" trade, three legs {#map-triangle}
+
+For four of the largest home ports, this map draws all three legs of their
+voyages: **outbound** (home port → Africa), the **Middle Passage** (Africa →
+Americas) and the **return** (Americas → home port). Bahia's "triangle" is really
+a direct shuttle across the South Atlantic.
+
+```{python}
+#| label: map-triangle
+homes = {"Liverpool": "#e63946", "Nantes": "#457b9d", "Bahia, port unspecified": "#2a9d8f",
+         "Rhode Island, port unspecified": "#8d5fd3"}
+f = d[d.depart_port.isin(homes) & (d.emb_geo != "none") & (d.dis_geo != "none") & (d.dep_geo != "none")]
+fig, m = base_map(zoom=3, center=[20, -30])
+for home, col in homes.items():
+    fg = folium.FeatureGroup(name=home.replace(", port unspecified", ""))
+    s = f[f.depart_port == home]
+    hlat, hlon = s.dep_lat.iloc[0], s.dep_lon.iloc[0]
+    leg1 = s.groupby(["emb_lat", "emb_lon", "embark_region"]).embarked.sum().nlargest(8).reset_index()
+    leg2 = (s.groupby(["emb_lat", "emb_lon", "dis_lat", "dis_lon", "disembark_region"])
+              .embarked.sum().nlargest(15).reset_index())
+    leg3 = s.groupby(["dis_lat", "dis_lon", "disembark_region"]).embarked.sum().nlargest(8).reset_index()
+    vmax = s.groupby(["emb_lat", "emb_lon"]).embarked.sum().max()
+    for _, r in leg1.iterrows():
+        folium.PolyLine(c.great_circle(hlat, hlon, r.emb_lat, r.emb_lon), color=col, weight=width(r.embarked, vmax, 8),
+                        opacity=0.5, dash_array="6 6",
+                        tooltip=f"{home} → {r.embark_region} (outbound)").add_to(fg)
+    for _, r in leg2.iterrows():
+        folium.PolyLine(c.great_circle(r.emb_lat, r.emb_lon, r.dis_lat, r.dis_lon), color=col,
+                        weight=width(r.embarked, vmax, 8), opacity=0.75,
+                        tooltip=f"Middle Passage → {r.disembark_region}: {r.embarked:,.0f} people").add_to(fg)
+    for _, r in leg3.iterrows():
+        folium.PolyLine(c.great_circle(r.dis_lat, r.dis_lon, hlat, hlon), color=col, weight=1.5,
+                        opacity=0.4, dash_array="2 6",
+                        tooltip=f"{r.disembark_region} → {home} (return)").add_to(fg)
+    folium.Marker([hlat, hlon], tooltip=home,
+                  icon=folium.Icon(color="white", icon_color=col, icon="ship", prefix="fa")).add_to(fg)
+    fg.add_to(m)
+folium.LayerControl(collapsed=False).add_to(m)
+m.get_root().html.add_child(folium.Element(legend_html(
+    "Home port", [(k.replace(", port unspecified", ""), v) for k, v in homes.items()])))
+fig
+```
+
+Dashed lines are the outbound leg, solid lines the Middle Passage, dotted lines
+the return. Return legs are drawn to show the pattern; the database records the
+return port for only some voyages.
+
+## Map 7: Animated, decade by decade {#map-animation}
+
+Press ▶ to watch embarkations (brown, Africa) and landings (teal, Americas) change
+by decade.
+
+```{python}
+#| label: map-animated
+e = (d[d.emb_geo != "none"].groupby(["decade", "embark_port"])
+       .agg(people=("embarked", "sum"), lat=("emb_lat", "first"), lon=("emb_lon", "first"))
+       .reset_index().rename(columns={"embark_port": "place"}).assign(side="Embarked in Africa"))
+l = (d[d.dis_geo != "none"].groupby(["decade", "disembark_port"])
+       .agg(people=("disembarked", "sum"), lat=("dis_lat", "first"), lon=("dis_lon", "first"))
+       .reset_index().rename(columns={"disembark_port": "place"}).assign(side="Landed in the Americas"))
+a = pd.concat([e, l]).query("people > 0 and decade >= 1550")
+fig = px.scatter_geo(a, lat="lat", lon="lon", size="people", color="side", animation_frame="decade",
+                     hover_name="place", hover_data={"people": ":,.0f", "lat": False, "lon": False,
+                                                     "decade": False, "side": False},
+                     size_max=40, projection="natural earth",
+                     color_discrete_map={"Embarked in Africa": "#b5651d", "Landed in the Americas": "#2a9d8f"})
+fig.update_geos(lataxis_range=[-45, 50], lonaxis_range=[-110, 60], showcountries=True,
+                countrycolor="#bbb", landcolor="#f2efe9", showocean=True, oceancolor="#dde8f0")
+fig.update_layout(height=560, margin=dict(l=0, r=0, t=10, b=0), legend_title_text="",
+                  legend=dict(orientation="h", y=1.02))
+fig.layout.updatemenus[0].buttons[0].args[1]["frame"]["duration"] = 600
+fig.show()
+```
+
+## Map 8: Mortality by route {#map-mortality}
+
+Routes from African to American regions, coloured by **median mortality** on the
+voyages where it was recorded (routes with at least 15 such voyages).
+
+```{python}
+#| label: map-mortality
+import branca.colormap as bcm
+f = d.dropna(subset=["mortality_rate"])
+f = f[f.embark_region.isin(c.EMBARK_ORDER) & f.disembark_region.isin(reg_d.index)]
+mr = (f.groupby(["embark_region", "disembark_region"])
+        .agg(med=("mortality_rate", "median"), n=("mortality_rate", "size"),
+             people=("embarked", "sum")).reset_index().query("n >= 15"))
+cmap = bcm.LinearColormap(["#ffe8a3", "#f4a261", "#e63946", "#6a040f"],
+                          vmin=0, vmax=round(mr.med.quantile(0.95), 2),
+                          caption="Median mortality rate on route")
+fig, m = base_map()
+for _, r in mr.sort_values("med").iterrows():
+    a, b = reg_e.loc[r.embark_region], reg_d.loc[r.disembark_region]
+    folium.PolyLine(c.great_circle(a.lat, a.lon, b.lat, b.lon), color=cmap(min(r.med, cmap.vmax)),
+                    weight=2 + 6 * np.sqrt(r.n / mr.n.max()), opacity=0.85,
+                    tooltip=f"<b>{r.embark_region} → {r.disembark_region}</b><br>"
+                            f"median mortality {r.med:.1%} ({r.n} voyages with data)").add_to(m)
+cmap.add_to(m)
+fig
+```
+
+Line width shows how many voyages the median is based on. The deadliest routes
+run from the Bight of Biafra and Southeast Africa. Routes from Sierra Leone and the
+Windward Coast had the lowest mortality, and so did West Central Africa to Brazil,
+despite its length: a reminder that distance is only part of the story
+(see [Spatial Analysis](spatial.qmd#distance-and-death)).

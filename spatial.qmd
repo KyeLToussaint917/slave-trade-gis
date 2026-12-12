@@ -1,0 +1,304 @@
+---
+title: "Spatial Analysis"
+---
+
+```{python}
+import numpy as np
+import pandas as pd
+import plotly.express as px
+import plotly.graph_objects as go
+
+from scipy import stats
+import _common as c
+
+d = c.load_voyages()
+LAYOUT = dict(margin=dict(l=10, r=10, t=40, b=10), legend_title_text="")
+```
+
+This page moves from describing the data to measuring its geography: how people
+flowed between regions, how the trade's centre moved, how concentrated it was, and
+whether distance shaped death.
+
+## 1. Origin–destination matrix
+
+```{python}
+#| label: fig-od
+#| fig-cap: "Share of each African region's captives landed in each broad region of the Americas (rows sum to 100%)."
+f = d[d.embark_region.isin(c.EMBARK_ORDER) & d.disembark_broad.notna()]
+od = f.pivot_table(index="embark_region", columns="disembark_broad", values="embarked",
+                   aggfunc="sum", fill_value=0)
+od = od.loc[c.EMBARK_ORDER]
+od = od[od.sum().sort_values(ascending=False).index]
+row = od.div(od.sum(axis=1), axis=0)
+fig = px.imshow(row, text_auto=".0%", aspect="auto", color_continuous_scale="OrRd",
+                labels=dict(x="Landed in", y="Embarked from", color="Share"))
+fig.update_traces(customdata=od.values,
+                  hovertemplate="%{y} → %{x}<br>%{z:.1%} of region's captives<br>%{customdata:,.0f} people<extra></extra>")
+fig.update_layout(height=480, coloraxis_colorbar_tickformat=".0%", **LAYOUT)
+fig.update_xaxes(tickangle=-30)
+fig.show()
+```
+
+```{python}
+chi2, p, dof, _ = stats.chi2_contingency((od / 100).round())
+n = (od / 100).round().values.sum()
+cramers_v = np.sqrt(chi2 / (n * (min(od.shape) - 1)))
+```
+
+The matrix is strongly patterned. West Central Africa and Southeast Africa sent
+most of their captives to **Brazil**; Upper Guinea and the Gold Coast sent theirs
+mainly to the **British and French Caribbean** and **North America**. Cramér's V
+for the association between African region and American destination is
+**`{python} f"{cramers_v:.2f}"`**, computed on counts in units of 100 people to
+avoid inflating significance. A value of this size indicates a moderate-to-strong
+association; Senegambia is the main exception, splitting its captives between the
+Caribbean, Brazil and the Spanish mainland. **Where a person was taken from largely determined where they
+arrived.**
+
+## 2. The moving centre of the trade
+
+For each quarter-century I compute the **weighted mean centre** of embarkation
+(weighted by people embarked) and of landing (weighted by people landed). It is
+the spherical average of the point locations. I also compute the **standard
+distance**: the weighted root-mean-square great-circle distance of all
+locations from that centre, a measure of how dispersed the trade was.
+
+```{python}
+def mean_centre(lat, lon, w):
+    la, lo = np.radians(lat), np.radians(lon)
+    x, y, z = np.cos(la) * np.cos(lo), np.cos(la) * np.sin(lo), np.sin(la)
+    X, Y, Z = (np.average(v, weights=w) for v in (x, y, z))
+    clat = np.degrees(np.arctan2(Z, np.hypot(X, Y)))
+    clon = np.degrees(np.arctan2(Y, X))
+    sd = np.sqrt(np.average(c.haversine_km(lat, lon, clat, clon) ** 2, weights=w))
+    return clat, clon, sd
+
+rows = []
+for side, pre, w in [("Embarkation (Africa)", "emb", "embarked"), ("Landing (Americas)", "dis", "disembarked")]:
+    s = d[(d[f"{pre}_geo"] != "none") & (d[w] > 0)]
+    if pre == "dis":
+        s = s[s.dis_lon < -30]              # Americas only
+    for q, g in s.groupby("quarter_century"):
+        if g[w].sum() < 20000:
+            continue
+        la, lo, sd = mean_centre(g[f"{pre}_lat"].values, g[f"{pre}_lon"].values, g[w].values)
+        rows.append({"side": side, "quarter_century": q, "lat": la, "lon": lo, "sd_km": sd,
+                     "people": g[w].sum()})
+mc = pd.DataFrame(rows)
+```
+
+```{python}
+#| label: fig-mean-centre
+#| fig-cap: "Weighted mean centre of embarkation and landing by quarter-century (labels show the starting year)."
+fig = go.Figure()
+for side, col in [("Embarkation (Africa)", "#b5651d"), ("Landing (Americas)", "#2a9d8f")]:
+    s = mc[mc.side == side]
+    fig.add_trace(go.Scattergeo(
+        lat=s.lat, lon=s.lon, mode="lines+markers+text", name=side,
+        line=dict(color=col, width=2), marker=dict(size=7 + s.people / s.people.max() * 14, color=col),
+        text=s.quarter_century.astype(str), textposition="top right", textfont=dict(size=9),
+        customdata=np.c_[s.people, s.sd_km],
+        hovertemplate="%{text}: centre %{lat:.1f}°, %{lon:.1f}°<br>%{customdata[0]:,.0f} people"
+                      "<br>standard distance %{customdata[1]:,.0f} km<extra></extra>"))
+fig.update_geos(projection_type="natural earth", lataxis_range=[-30, 35], lonaxis_range=[-90, 30],
+                showcountries=True, countrycolor="#bbb", landcolor="#f2efe9",
+                showocean=True, oceancolor="#dde8f0")
+fig.update_layout(height=560, margin=dict(l=0, r=0, t=10, b=0), legend=dict(orientation="h", y=1.03))
+fig.show()
+```
+
+```{python}
+#| label: fig-centre-lat
+#| fig-cap: "Latitude of the weighted mean centre and standard distance over time."
+from plotly.subplots import make_subplots
+fig = make_subplots(rows=1, cols=2, subplot_titles=("Latitude of mean centre", "Standard distance (km)"))
+for side, col in [("Embarkation (Africa)", "#b5651d"), ("Landing (Americas)", "#2a9d8f")]:
+    s = mc[mc.side == side]
+    fig.add_trace(go.Scatter(x=s.quarter_century, y=s.lat, name=side, line_color=col, mode="lines+markers"), 1, 1)
+    fig.add_trace(go.Scatter(x=s.quarter_century, y=s.sd_km, name=side, line_color=col, mode="lines+markers",
+                             showlegend=False), 1, 2)
+fig.add_hline(y=0, line_dash="dot", line_color="gray", row=1, col=1)
+fig.update_layout(height=400, legend=dict(orientation="h", y=-0.2), **LAYOUT)
+fig.show()
+```
+
+```{python}
+e = mc[mc.side.str.startswith("Emb")].set_index("quarter_century")
+l = mc[mc.side.str.startswith("Land")].set_index("quarter_century")
+e_min, e_max = e.lat.idxmin(), e.lat.idxmax()
+l_min = l.lat.idxmin()
+```
+
+On the **African** side, the centre began north of the equator (Senegambia and
+Upper Guinea dominated the earliest trade), moved south as Angola rose after 1600, and swung back north from the mid-seventeenth
+century with the growth of the Gold Coast and the Bights of Benin and Biafra. It reached its northernmost point in the quarter-century from
+**`{python} e_max`** and its southernmost from **`{python} e_min`**, after
+West Central and Southeast Africa came to dominate the illegal nineteenth-century
+trade.
+
+On the **American** side, the centre moved from the Spanish Caribbean into the
+eastern Caribbean during the sugar revolution, and then **south toward Brazil**,
+reaching its southernmost point in the quarter-century from **`{python} l_min`**.
+In the final years (1850–1866), after Brazil closed its ports, the centre jumped
+back north to **Cuba**, the last major market.
+
+## 3. Spatial concentration
+
+Was the trade spread across many ports or concentrated in a few? I use the
+**Herfindahl–Hirschman Index** (HHI = Σ sᵢ², where sᵢ is each named port's share of
+captives in a period). HHI near 0 means many small ports; near 1 means one
+dominant port. Only voyages with a named port are included.
+
+```{python}
+#| label: fig-hhi
+#| fig-cap: "Concentration of the trade across named ports (HHI) by quarter-century."
+def hhi(s):
+    sh = s / s.sum()
+    return (sh ** 2).sum()
+
+rows = []
+for side, port, w in [("Embarkation ports", "embark_port", "embarked"),
+                      ("Landing ports", "disembark_port", "disembarked")]:
+    s = d[~d[port].str.contains("unspecified|Africa\\.|Americas", na=True) & (d[w] > 0)]
+    for q, g in s.groupby("quarter_century"):
+        if g[w].sum() >= 20000:
+            rows.append({"side": side, "quarter_century": q, "hhi": hhi(g.groupby(port)[w].sum()),
+                         "ports": g[port].nunique()})
+h = pd.DataFrame(rows)
+fig = px.line(h, x="quarter_century", y="hhi", color="side", markers=True,
+              color_discrete_sequence=["#b5651d", "#2a9d8f"], hover_data={"ports": True},
+              labels={"quarter_century": "Quarter-century beginning", "hhi": "HHI", "side": ""})
+fig.update_layout(height=380, **LAYOUT)
+fig.show()
+```
+
+```{python}
+#| label: fig-lorenz
+#| fig-cap: "Lorenz curves: cumulative share of captives against cumulative share of named ports."
+fig = go.Figure()
+for side, port, w, col in [("Embarkation", "embark_port", "embarked", "#b5651d"),
+                           ("Landing", "disembark_port", "disembarked", "#2a9d8f")]:
+    s = d[~d[port].str.contains("unspecified|Africa\\.|Americas", na=True)].groupby(port)[w].sum()
+    s = np.sort(s[s > 0].values)
+    cx = np.r_[0, np.arange(1, len(s) + 1) / len(s)]
+    cy = np.r_[0, np.cumsum(s) / s.sum()]
+    gini = 1 - 2 * np.trapz(cy, cx)
+    fig.add_trace(go.Scatter(x=cx, y=cy, name=f"{side} (Gini {gini:.2f}, {len(s)} ports)", line_color=col))
+fig.add_trace(go.Scatter(x=[0, 1], y=[0, 1], name="Perfect equality", line=dict(dash="dot", color="gray")))
+fig.update_layout(xaxis_title="Cumulative share of ports", yaxis_title="Cumulative share of captives",
+                  xaxis_tickformat=".0%", yaxis_tickformat=".0%", height=440, **LAYOUT)
+fig.show()
+```
+
+Both ends of the trade were highly concentrated: a small number of ports, such
+as Luanda, Whydah, Bonny, Salvador and Rio de Janeiro, handled most of the
+people. Over time, concentration followed a U-shape. It was very high in the
+sixteenth century, when few ports are documented. It fell to its lowest point in
+the second half of the eighteenth century, when hundreds of ports took part. It
+rose again in the nineteenth century, as the illegal trade funnelled through
+fewer outlets, especially Luanda, Rio de Janeiro and Bahia.
+
+## 4. Distance and death {#distance-and-death}
+
+Does a longer Middle Passage mean higher mortality? For each voyage with
+mortality recorded, I compute the great-circle distance between its mapped
+embarkation and landing points.
+
+```{python}
+f = d.dropna(subset=["mortality_rate", "passage_km"])
+f = f[(f.passage_km > 1000) & (f.emb_geo != "none") & (f.dis_geo != "none")].copy()
+rho, prho = stats.spearmanr(f.passage_km, f.mortality_rate)
+f["dist_bin"] = pd.cut(f.passage_km, bins=range(1000, 15001, 1000))
+b = (f.groupby("dist_bin", observed=True).mortality_rate
+       .agg(["median", "mean", "size"]).reset_index().query("size >= 20"))
+b["km"] = b.dist_bin.apply(lambda x: x.mid)
+```
+
+```{python}
+#| label: fig-dist-mort
+#| fig-cap: "Mortality rate by Middle Passage distance (1,000 km bins with at least 20 voyages)."
+fig = go.Figure([
+    go.Bar(x=b.km, y=b["mean"], name="Mean", marker_color="rgba(157,2,8,0.35)",
+           customdata=b["size"], hovertemplate="~%{x:,.0f} km: mean %{y:.1%} (n=%{customdata})<extra></extra>"),
+    go.Scatter(x=b.km, y=b["median"], name="Median", mode="lines+markers", line_color="#9d0208"),
+])
+fig.update_layout(xaxis_title="Great-circle distance, embarkation → landing (km)",
+                  yaxis_title="Mortality rate", yaxis_tickformat=".0%", height=420, **LAYOUT)
+fig.show()
+```
+
+```{python}
+#| label: tbl-ols
+#| tbl-cap: "OLS regression of voyage mortality rate (percentage points) on distance, period and flag."
+f["mort_pct"] = f.mortality_rate * 100
+f["dist_1000km"] = f.passage_km / 1000
+f["after_1800"] = (f.year > 1800).astype(int)
+f["flag_g"] = f.flag.where(f.flag.isin(["Great Britain", "Portugal / Brazil", "France",
+                                        "Netherlands", "Spain / Uruguay", "USA"]), "Other")
+# OLS with heteroskedasticity-robust (HC1) standard errors, written out in numpy
+f["flag_g"] = pd.Categorical(f.flag_g, categories=["Great Britain"] + sorted(set(f.flag_g) - {"Great Britain"}))
+X = pd.get_dummies(f[["dist_1000km", "flag_g", "period"]], columns=["flag_g", "period"],
+                   drop_first=True, dtype=float)
+X = X.loc[:, X.sum() > 0]
+X.insert(0, "Intercept", 1.0)
+y = f.mort_pct.values
+Xv = X.values
+XtX_inv = np.linalg.pinv(Xv.T @ Xv)
+b_hat = XtX_inv @ Xv.T @ y
+resid = y - Xv @ b_hat
+n_obs, k = Xv.shape
+meat = (Xv * resid[:, None] ** 2).T @ Xv
+se = np.sqrt(np.diag(XtX_inv @ meat @ XtX_inv) * n_obs / (n_obs - k))
+pvals = 2 * stats.t.sf(np.abs(b_hat / se), df=n_obs - k)
+r2 = 1 - (resid ** 2).sum() / ((y - y.mean()) ** 2).sum()
+tab = pd.DataFrame({"coef": b_hat, "std err": se, "p": pvals}, index=X.columns)
+tab = tab.loc[[i for i in tab.index if not i.startswith("period_")]]
+tab.index = (tab.index.str.replace("flag_g_", "Flag: ", regex=False)
+                       .str.replace("dist_1000km", "Distance (per 1,000 km)"))
+tab.style.format({"coef": "{:.2f}", "std err": "{:.2f}", "p": "{:.3f}"})
+```
+
+```{python}
+j = list(X.columns).index("dist_1000km")
+beta = b_hat[j]
+ci = (beta - 1.96 * se[j], beta + 1.96 * se[j])
+```
+
+Flags are compared with Great Britain; period fixed effects are included but not
+shown.
+
+The rank correlation between distance and mortality is
+**ρ = `{python} f"{rho:.2f}"`**, with `{python} f"{len(f):,}"` voyages. In the
+regression, which controls for period (fixed effects, not shown) and flag, each
+additional 1,000 km of sailing is associated with
+**`{python} f"{beta:+.2f}"` percentage points** of mortality (95% CI
+`{python} f"{ci[0]:.2f}"` to `{python} f"{ci[1]:.2f}"`; robust standard errors;
+R² = `{python} f"{r2:.2f}"`).
+
+Distance matters, but it explains only a small part of the variation. The
+low R² shows that conditions in Africa before departure, disease outbreaks on
+board, crowding and the length of time spent at sea mattered more. Voyage
+**duration** is a more direct exposure measure than distance:
+
+```{python}
+#| label: fig-speed
+#| fig-cap: "Great-circle distance against Middle Passage duration, by African region of embarkation."
+g = d.dropna(subset=["middle_passage_days", "passage_km"])
+g = g[(g.middle_passage_days.between(10, 200)) & (g.passage_km > 1000)]
+fig = px.scatter(g, x="passage_km", y="middle_passage_days", color="embark_region", opacity=0.4,
+                 category_orders={"embark_region": c.EMBARK_ORDER},
+                 color_discrete_sequence=px.colors.qualitative.Safe,
+                 labels={"passage_km": "Great-circle distance (km)", "middle_passage_days": "Days at sea",
+                         "embark_region": ""})
+fig.update_traces(marker_size=4)
+fig.update_layout(height=480, legend=dict(orientation="h", y=-0.25), **LAYOUT)
+fig.show()
+```
+
+```{python}
+speed = (g.passage_km / g.middle_passage_days).median()
+```
+
+The median crossing covered about **`{python} f"{speed:,.0f}"` km per day** in
+a straight line. Real ships sailed longer, wind-driven routes, so this understates
+their actual speed.

@@ -1,0 +1,414 @@
+---
+title: "Exploratory Data Analysis"
+---
+
+```{python}
+import numpy as np
+import pandas as pd
+import plotly.express as px
+import plotly.graph_objects as go
+import _common as c
+
+d = c.load_voyages()
+COL = c.FLAG_COLORS
+LAYOUT = dict(margin=dict(l=10, r=10, t=40, b=10), legend_title_text="")
+```
+
+## Overview of the dataset
+
+```{python}
+#| label: tbl-summary
+#| tbl-cap: "Summary of key numeric variables (documented voyages)."
+num = {
+    "year": "Year of arrival",
+    "embarked": "Captives embarked",
+    "disembarked": "Captives disembarked",
+    "mortality_rate": "Mortality rate",
+    "middle_passage_days": "Middle Passage (days)",
+    "tonnage": "Tonnage (standardised)",
+    "crew": "Crew at outset",
+    "male_ratio": "Share male",
+    "child_ratio": "Share children",
+}
+t = d[list(num)].describe().T
+t.insert(0, "non-missing %", d[list(num)].notna().mean() * 100)
+t = t.rename(index=num)[["count", "non-missing %", "mean", "50%", "min", "max"]]
+t.columns = ["N", "% recorded", "Mean", "Median", "Min", "Max"]
+t.style.format({"N": "{:,.0f}", "% recorded": "{:.0f}%", "Mean": "{:,.2f}",
+                "Median": "{:,.2f}", "Min": "{:,.2f}", "Max": "{:,.2f}"})
+```
+
+Two things stand out. Counts of captives are available (after imputation) for
+almost every voyage, but detail on what happened **on board** (mortality, length of
+voyage, age and sex of captives) survives for only a minority of voyages. Analyses
+of those variables rest on a smaller, likely British- and French-weighted, sample.
+
+### Missing data
+
+```{python}
+#| label: fig-missing
+#| fig-cap: "Share of voyages with each variable recorded."
+vars_ = {"year": "Year", "flag": "Flag", "embarked": "Embarked", "disembarked": "Disembarked",
+         "embark_port": "Purchase place", "disembark_port": "Landing place",
+         "depart_port": "Departure port", "tonnage": "Tonnage", "crew": "Crew",
+         "middle_passage_days": "Voyage length", "mortality_rate": "Mortality",
+         "male_ratio": "Sex ratio", "child_ratio": "Child ratio"}
+m = d[list(vars_)].copy()
+m["flag"] = m["flag"].replace("Unknown", np.nan)
+m["embark_port"] = m["embark_port"].where(~m["embark_port"].str.contains("unspecified", na=True))
+m["disembark_port"] = m["disembark_port"].where(~m["disembark_port"].str.contains("unspecified", na=True))
+share = m.notna().mean().rename(vars_).sort_values()
+fig = px.bar(share, orientation="h", labels={"value": "Share of voyages recorded", "index": ""})
+fig.update_traces(marker_color="#457b9d", hovertemplate="%{y}: %{x:.0%}<extra></extra>")
+fig.update_layout(showlegend=False, xaxis_tickformat=".0%", height=420, **LAYOUT)
+fig.show()
+```
+
+For purchase and landing places, "recorded" here means a specific port, not just
+"port unspecified".
+
+## 1. The trade over time
+
+```{python}
+#| label: fig-time-flag
+#| fig-cap: "Captives embarked per decade, by national flag of the carrying vessel."
+t = (d.groupby(["decade", "flag"]).embarked.sum().reset_index())
+fig = px.area(t, x="decade", y="embarked", color="flag",
+              color_discrete_map=COL | {"Unknown": "#dddddd"},
+              category_orders={"flag": c.FLAG_ORDER + ["Unknown"]},
+              labels={"decade": "Decade", "embarked": "Captives embarked"})
+for x, txt in [(1807, "British & US abolition"), (1831, "Brazil bans import (unenforced)"),
+               (1850, "Brazil enforces ban")]:
+    fig.add_vline(x=x, line_dash="dot", line_color="gray")
+    fig.add_annotation(x=x, y=1, yref="paper", text=txt, showarrow=False,
+                       textangle=-90, xanchor="right", font_size=10)
+fig.update_layout(height=480, **LAYOUT)
+fig.show()
+```
+
+```{python}
+peak = d.groupby("decade").embarked.sum()
+pk, pv = int(peak.idxmax()), peak.max()
+after1800 = d.loc[d.year >= 1801, "embarked"].sum() / d.embarked.sum()
+```
+
+The trade grew slowly in the sixteenth and early seventeenth centuries, accelerated
+with the sugar boom in the Caribbean after 1650, and peaked in the
+**`{python} f"{pk}s"`**, when documented voyages embarked about
+`{python} c.fmt(pv)` people in a single decade. It did not end with British and US
+abolition in 1807–08: about **`{python} f"{after1800:.0%}"`** of all documented
+captives were embarked **after 1800**, overwhelmingly on Portuguese/Brazilian and
+Spanish/Cuban ships.
+
+```{python}
+#| label: fig-flag-share
+#| fig-cap: "Share of captives carried by each flag, by period."
+t = d[d.flag != "Unknown"].groupby(["period", "flag"], observed=True).embarked.sum().reset_index()
+t["share"] = t.embarked / t.groupby("period", observed=True).embarked.transform("sum")
+fig = px.bar(t, x="period", y="share", color="flag", color_discrete_map=COL,
+             category_orders={"flag": c.FLAG_ORDER},
+             labels={"period": "", "share": "Share of captives embarked"})
+fig.update_layout(yaxis_tickformat=".0%", height=440, **LAYOUT)
+fig.show()
+```
+
+```{python}
+#| label: tbl-flag
+#| tbl-cap: "Voyages and captives by national flag."
+t = d.groupby("flag").agg(voyages=("VOYAGEID", "size"), embarked=("embarked", "sum"),
+                          disembarked=("disembarked", "sum"),
+                          first=("year", "min"), last=("year", "max"))
+t["share"] = t.embarked / t.embarked.sum()
+t["died %"] = 1 - t.disembarked / t.embarked
+t = t.sort_values("embarked", ascending=False)
+t.style.format({"voyages": "{:,}", "embarked": "{:,.0f}", "disembarked": "{:,.0f}",
+                "share": "{:.1%}", "died %": "{:.1%}", "first": "{:.0f}", "last": "{:.0f}"})
+```
+
+## 2. Where people were taken from
+
+```{python}
+#| label: fig-embark-region
+#| fig-cap: "Captives embarked by African region (documented voyages)."
+t = d.groupby("embark_region").embarked.sum().sort_values()
+t = t.rename({"Other Africa": "Region unknown"})
+fig = px.bar(t, orientation="h", labels={"value": "Captives embarked", "embark_region": ""})
+fig.update_traces(marker_color=["#bbbbbb" if i == "Region unknown" else "#b5651d" for i in t.index],
+                  hovertemplate="%{y}: %{x:,.0f}<extra></extra>")
+fig.update_layout(showlegend=False, height=420, **LAYOUT)
+fig.show()
+```
+
+```{python}
+#| label: fig-embark-time
+#| fig-cap: "Captives embarked by African region per quarter-century (known regions only)."
+t = d[d.embark_region.isin(c.EMBARK_ORDER)].groupby(["quarter_century", "embark_region"]).embarked.sum().reset_index()
+fig = px.area(t, x="quarter_century", y="embarked", color="embark_region",
+              category_orders={"embark_region": c.EMBARK_ORDER},
+              color_discrete_sequence=px.colors.qualitative.Safe,
+              labels={"quarter_century": "Quarter-century beginning", "embarked": "Captives embarked"})
+fig.update_layout(height=460, legend=dict(orientation="h", y=-0.25), **LAYOUT)
+fig.show()
+```
+
+**West Central Africa** (the Congo–Angola coast, centred on Luanda, Benguela,
+Cabinda and Malembo) was the largest single source throughout the trade. The
+**Bight of Benin** ("Slave Coast"), the **Bight of Biafra** and the **Gold Coast**
+became major sources in the eighteenth century; **Southeast Africa** (Mozambique)
+became important only in the nineteenth.
+
+```{python}
+#| label: fig-top-embark-ports
+#| fig-cap: "Top 15 named places of purchase in Africa."
+t = (d[~d.embark_port.str.contains("unspecified|Africa\\.", na=True)]
+     .groupby(["embark_port", "embark_region"]).embarked.sum().nlargest(15).reset_index())
+fig = px.bar(t.sort_values("embarked"), x="embarked", y="embark_port", color="embark_region",
+             orientation="h", color_discrete_sequence=px.colors.qualitative.Safe,
+             labels={"embarked": "Captives embarked", "embark_port": "", "embark_region": ""})
+fig.update_layout(height=500, legend=dict(orientation="h", y=-0.2), **LAYOUT)
+fig.show()
+```
+
+## 3. Where people were landed
+
+```{python}
+#| label: fig-broad-dest
+#| fig-cap: "Captives landed by broad region of disembarkation."
+t = d.groupby("disembark_broad").disembarked.sum().sort_values()
+fig = px.bar(t, orientation="h", labels={"value": "Captives disembarked", "disembark_broad": ""})
+fig.update_traces(marker_color="#2a9d8f", hovertemplate="%{y}: %{x:,.0f}<extra></extra>")
+fig.update_layout(showlegend=False, height=360, **LAYOUT)
+fig.show()
+```
+
+```{python}
+br = d.groupby("disembark_broad").disembarked.sum()
+br_share = br / br.sum()
+na_share = br_share.get("Mainland North America", 0)
+brazil_share = br_share.get("Brazil", 0)
+```
+
+**Brazil** received about `{python} f"{brazil_share:.0%}"` of all documented
+arrivals, more than any other region, and the Caribbean as a whole received the
+largest share. Mainland North America, the future United States and Canada,
+received only about **`{python} f"{na_share:.1%}"`**.
+
+```{python}
+#| label: fig-top-dis
+#| fig-cap: "Top 20 regions of disembarkation."
+t = d.groupby(["disembark_region", "disembark_broad"]).disembarked.sum().nlargest(20).reset_index()
+fig = px.bar(t.sort_values("disembarked"), x="disembarked", y="disembark_region",
+             color="disembark_broad", orientation="h",
+             color_discrete_sequence=px.colors.qualitative.Bold,
+             labels={"disembarked": "Captives disembarked", "disembark_region": "", "disembark_broad": ""})
+fig.update_layout(height=560, legend=dict(orientation="h", y=-0.15), **LAYOUT)
+fig.show()
+```
+
+```{python}
+#| label: fig-dest-time
+#| fig-cap: "Captives landed in each broad region per quarter-century."
+t = d.groupby(["quarter_century", "disembark_broad"]).disembarked.sum().reset_index()
+fig = px.line(t, x="quarter_century", y="disembarked", color="disembark_broad", markers=True,
+              color_discrete_sequence=px.colors.qualitative.Bold,
+              labels={"quarter_century": "Quarter-century beginning", "disembarked": "Captives disembarked",
+                      "disembark_broad": ""})
+fig.update_layout(height=440, **LAYOUT)
+fig.show()
+```
+
+## 4. Where the voyages began
+
+```{python}
+#| label: fig-depart
+#| fig-cap: "Top 15 ports where slaving voyages were organised and began."
+t = (d[~d.depart_port.str.contains("unspecified", na=True)]
+     .groupby(["depart_port", "depart_broad"]).agg(voyages=("VOYAGEID", "size"),
+                                                   embarked=("embarked", "sum"))
+     .nlargest(15, "embarked").reset_index())
+fig = px.bar(t.sort_values("embarked"), x="embarked", y="depart_port", color="depart_broad",
+             orientation="h", hover_data={"voyages": ":,"},
+             labels={"embarked": "Captives embarked by voyages from this port", "depart_port": "",
+                     "depart_broad": ""})
+fig.update_layout(height=500, **LAYOUT)
+fig.show()
+```
+
+The trade was not only a European enterprise. **Bahia** and **Rio de Janeiro**
+organised voyages that carried as many people as **Liverpool** and **London**:
+the South Atlantic trade between Brazil and Angola ran directly, without touching
+Europe.
+
+## 5. Mortality on the Middle Passage
+
+```{python}
+#| label: fig-mort-hist
+#| fig-cap: "Distribution of voyage mortality rates (voyages with mortality recorded)."
+mr = d.mortality_rate.dropna()
+fig = px.histogram(mr, nbins=50, labels={"value": "Share of captives who died on board"})
+fig.update_traces(marker_color="#9d0208", hovertemplate="%{x}: %{y} voyages<extra></extra>")
+fig.add_vline(x=mr.median(), line_dash="dash",
+              annotation_text=f"median {mr.median():.0%}", annotation_position="top right")
+fig.update_layout(showlegend=False, xaxis_tickformat=".0%", yaxis_title="Voyages", height=380, **LAYOUT)
+fig.show()
+```
+
+```{python}
+#| label: fig-mort-time
+#| fig-cap: "Mortality rate by decade: median and interquartile range (decades with ≥ 20 voyages)."
+g = d.dropna(subset=["mortality_rate"]).groupby("decade").mortality_rate
+t = pd.DataFrame({"n": g.size(), "median": g.median(), "q1": g.quantile(.25), "q3": g.quantile(.75)})
+t = t[t.n >= 20].reset_index()
+fig = go.Figure([
+    go.Scatter(x=t.decade, y=t.q3, line_width=0, showlegend=False, hoverinfo="skip"),
+    go.Scatter(x=t.decade, y=t.q1, fill="tonexty", fillcolor="rgba(157,2,8,0.18)", line_width=0,
+               name="Interquartile range", hoverinfo="skip"),
+    go.Scatter(x=t.decade, y=t["median"], mode="lines+markers", line_color="#9d0208", name="Median",
+               customdata=t.n, hovertemplate="%{x}s: median %{y:.1%} (n=%{customdata})<extra></extra>"),
+])
+fig.update_layout(yaxis_tickformat=".0%", xaxis_title="Decade", yaxis_title="Mortality rate",
+                  height=400, **LAYOUT)
+fig.show()
+```
+
+```{python}
+#| label: fig-mort-region
+#| fig-cap: "Mortality rate by African region of embarkation."
+t = d[d.embark_region.isin(c.EMBARK_ORDER)].dropna(subset=["mortality_rate"])
+fig = px.box(t, x="mortality_rate", y="embark_region", points=False,
+             category_orders={"embark_region": c.EMBARK_ORDER[::-1]},
+             labels={"mortality_rate": "Mortality rate", "embark_region": ""})
+fig.update_traces(marker_color="#9d0208")
+fig.update_layout(xaxis_tickformat=".0%", xaxis_range=[0, 0.6], height=440, **LAYOUT)
+fig.show()
+```
+
+Median mortality fell from the seventeenth century to the early nineteenth, but individual voyages
+remained catastrophic throughout: one in four recorded voyages lost more than
+`{python} f"{mr.quantile(.75):.0%}"` of the people on board. Voyages from the
+**Bight of Biafra** and **Southeast Africa** had the highest typical mortality;
+the long voyage around the Cape of Good Hope from Mozambique is one reason
+(see [Spatial Analysis](spatial.qmd)).
+
+```{python}
+#| label: fig-days-mort
+#| fig-cap: "Length of the Middle Passage vs. mortality (each point a voyage)."
+t = d.dropna(subset=["middle_passage_days", "mortality_rate"])
+t = t[(t.middle_passage_days < 200)]
+fig = px.scatter(t, x="middle_passage_days", y="mortality_rate", color="flag",
+                 color_discrete_map=COL | {"Unknown": "#cccccc"}, opacity=0.45,
+                 hover_data={"ship": True, "year": True},
+                 labels={"middle_passage_days": "Middle Passage (days)", "mortality_rate": "Mortality rate"})
+fig.update_traces(marker_size=5)
+# binned median as a trend line (10-day bins with at least 20 voyages)
+bins = t.assign(b=(t.middle_passage_days // 10) * 10 + 5).groupby("b").mortality_rate.agg(["median", "size"])
+bins = bins[bins["size"] >= 20]
+fig.add_scatter(x=bins.index, y=bins["median"], mode="lines+markers", name="Median (10-day bins)",
+                line=dict(color="black", width=3))
+fig.update_layout(yaxis_tickformat=".0%", height=480, **LAYOUT)
+fig.show()
+```
+
+## 6. Who was carried
+
+```{python}
+#| label: fig-demog
+#| fig-cap: "Share of captives who were male and who were children, by quarter-century (voyages with age/sex data)."
+g = d.groupby("quarter_century").agg(male=("male_ratio", "mean"), child=("child_ratio", "mean"),
+                                     n=("child_ratio", "count")).reset_index()
+g = g[g.n >= 15]
+t = g.melt(id_vars=["quarter_century", "n"], value_vars=["male", "child"])
+t["variable"] = t.variable.map({"male": "Share male", "child": "Share children"})
+fig = px.line(t, x="quarter_century", y="value", color="variable", markers=True,
+              color_discrete_sequence=["#264653", "#e9c46a"],
+              labels={"quarter_century": "Quarter-century beginning", "value": "", "variable": ""})
+fig.update_layout(yaxis_tickformat=".0%", yaxis_range=[0, 0.8], height=380, **LAYOUT)
+fig.show()
+```
+
+Roughly two in three captives were male. The share of **children** rose sharply
+in the late eighteenth and nineteenth centuries, a trend historians link to
+changing supply in Africa and planters' demand.
+
+## 7. Ships
+
+```{python}
+#| label: fig-tonnage
+#| fig-cap: "Captives embarked against vessel tonnage, coloured by period."
+t = d.dropna(subset=["tonnage", "embarked"])
+t = t[(t.tonnage < 800) & (t.embarked > 0)]
+fig = px.scatter(t, x="tonnage", y="embarked", color="period", opacity=0.4,
+                 color_discrete_sequence=px.colors.sequential.Plasma_r,
+                 hover_data={"ship": True, "year": True, "flag": True},
+                 labels={"tonnage": "Standardised tonnage", "embarked": "Captives embarked", "period": ""})
+fig.update_traces(marker_size=4)
+fig.update_layout(height=480, **LAYOUT)
+fig.show()
+```
+
+```{python}
+#| label: fig-per-ton
+#| fig-cap: "Median captives embarked per ton of ship, by decade (≥ 20 voyages)."
+t = d.dropna(subset=["tonnage", "embarked"])
+t = t[(t.tonnage > 0) & (t.embarked > 0)].assign(per_ton=lambda x: x.embarked / x.tonnage)
+g = t.groupby("decade").per_ton.agg(["median", "size"]).reset_index()
+g = g[g["size"] >= 20]
+fig = px.line(g, x="decade", y="median", markers=True,
+              labels={"decade": "Decade", "median": "Captives per ton (median)"})
+fig.update_traces(line_color="#264653")
+fig.update_layout(height=360, **LAYOUT)
+fig.show()
+```
+
+Larger ships carried more people, but crowding (captives per ton) varied a lot.
+It fell after British regulation (Dolben's Act, 1788) and rose again in the illegal
+nineteenth-century trade.
+
+## 8. Outcomes and resistance
+
+```{python}
+#| label: fig-outcome
+#| fig-cap: "Outcome of voyages for the captives on board."
+t = d.outcome_captives.value_counts()
+fig = px.bar(t.sort_values(), orientation="h", labels={"value": "Voyages", "outcome_captives": ""})
+fig.update_traces(marker_color="#6d597a", hovertemplate="%{y}: %{x:,}<extra></extra>")
+fig.update_layout(showlegend=False, height=380, **LAYOUT)
+fig.show()
+```
+
+```{python}
+#| label: fig-resist
+#| fig-cap: "Recorded acts of African resistance per 1,000 voyages, by African region of embarkation."
+t = d[d.embark_region.isin(c.EMBARK_ORDER)].assign(resist=lambda x: x.resistance.notna())
+g = t.groupby("embark_region").agg(voyages=("resist", "size"), resist=("resist", "sum")).reset_index()
+g["rate"] = g.resist / g.voyages * 1000
+fig = px.bar(g.sort_values("rate"), x="rate", y="embark_region", orientation="h",
+             hover_data={"resist": True, "voyages": ":,"},
+             category_orders={"embark_region": c.EMBARK_ORDER},
+             labels={"rate": "Recorded resistance events per 1,000 voyages", "embark_region": ""})
+fig.update_traces(marker_color="#bc4749")
+fig.update_layout(height=400, **LAYOUT)
+fig.show()
+```
+
+```{python}
+n_res = d.resistance.notna().sum()
+n_ins = (d.resistance == "Slave Insurrection").sum()
+```
+
+The database records resistance on `{python} f"{n_res:,}"` voyages, including
+`{python} f"{n_ins:,}"` shipboard insurrections. These are only the cases that made
+it into the record; actual resistance was far more common. Voyages from
+**Upper Guinea** (Senegambia, Sierra Leone and the Windward Coast) show the
+highest recorded rates, several times those from West Central Africa.
+
+## Key EDA takeaways
+
+- The trade ran at its highest levels from the 1760s to the 1820s, with documented
+  embarkations peaking in the 1820s, long after British and US abolition.
+- **Portugal/Brazil** and **Great Britain** carried most captives; Brazilian ports
+  were major organisers of the trade in their own right.
+- **West Central Africa** was the largest source region, and **Brazil** and the
+  **Caribbean** the largest destinations.
+- Data on conditions aboard ship (mortality, age, sex) are sparse, and conclusions
+  drawn from them should be treated with care.

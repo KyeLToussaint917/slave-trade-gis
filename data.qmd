@@ -1,0 +1,134 @@
+---
+title: "Data & Methods"
+---
+
+```{python}
+import pandas as pd
+import plotly.express as px
+import _common as c
+
+d = c.load_voyages()
+```
+
+## Source
+
+The data come from the **Trans-Atlantic Slave Trade Database**, the "full version"
+download on the legacy SlaveVoyages site:
+
+- Download page: <https://legacy.slavevoyages.org/voyage/downloads>
+- File used: `tastdb-exp-2020.sav` (SPSS, 2020 release), `{python} f"{len(d):,}"` voyages × 274 variables.
+
+The database was assembled over several decades by David Eltis, David Richardson,
+Stephen Behrendt, Herbert Klein and many collaborators, from shipping registers,
+customs records, newspapers and archives on four continents.
+
+## Pipeline
+
+```{mermaid}
+flowchart LR
+  A[tastdb-exp-2020.sav<br/>SPSS, 274 vars] -->|scripts/01_convert_sav.R<br/>haven| B[voyages_2020_slim.csv<br/>37 vars + text labels]
+  B -->|_common.py| C[clean DataFrame]
+  G[gazetteer.csv<br/>port & region coordinates] --> C
+  C --> E[EDA charts<br/>plotly]
+  C --> M[Maps<br/>folium / Leaflet]
+  C --> S[Spatial statistics<br/>mean centre, distance]
+```
+
+1. **Convert.** `scripts/01_convert_sav.R` reads the SPSS file with `haven`, keeps the
+   variables below, and writes every coded variable alongside its text label.
+2. **Clean.** `_common.py` renames variables, trims labels, and derives decade,
+   quarter-century and period, deaths (`embarked − disembarked`) and Middle Passage
+   distance.
+3. **Geocode.** Each voyage's purchase place, landing place and departure port is
+   matched to `data/gazetteer.csv` (see below).
+
+## Variables used
+
+| Variable (SPSS) | Name here | Meaning |
+|---|---|---|
+| `YEARAM` | `year` | Year the voyage arrived with captives (imputed) |
+| `NATINIMP` | `flag` | National flag of the vessel (imputed, grouped) |
+| `SLAXIMP` | `embarked` | Captives embarked (imputed) |
+| `SLAMIMP` | `disembarked` | Captives disembarked (imputed) |
+| `MJBYPTIMP` / `MAJBYIMP` | `embark_port` / `embark_region` | Principal place / region of purchase in Africa |
+| `MJSLPTIMP` / `MJSELIMP` | `disembark_port` / `disembark_region` | Principal place / region of landing |
+| `MJSELIMP1` | `disembark_broad` | Broad landing region (Brazil, Caribbean, mainland North America…) |
+| `PTDEPIMP` / `DEPTREGIMP` | `depart_port` / `depart_region` | Where the voyage began |
+| `VYMRTRAT` | `mortality_rate` | Share of captives who died during the voyage |
+| `VOYAGE` | `middle_passage_days` | Length of the Middle Passage in days |
+| `TONMOD` | `tonnage` | Standardised tonnage of the vessel |
+| `CREW1` | `crew` | Crew at outset |
+| `MALRAT7`, `CHILRAT7` | `male_ratio`, `child_ratio` | Share of captives who were male / children |
+| `FATE2`, `FATE4` | `outcome_*` | Outcome of the voyage for captives / for owners |
+| `RESISTANCE` | `resistance` | Recorded African resistance |
+
+Variables ending in `IMP` are **imputed** by the database editors: when a field is
+missing, they fill it from related fields on the same voyage (for example, a
+landing region from the ship's known itinerary). They are the variables the
+SlaveVoyages team recommends for aggregate analysis.
+
+## Geocoding: the gazetteer
+
+The download contains place **names and codes** but no coordinates. To map the
+data, I built `data/gazetteer.csv`: approximate latitude/longitude (WGS84) for
+
+- the major ports that together account for about **97%** of captives at each end of the voyage, and
+- every African embarkation region, American landing region and departure region, using a representative coastal point for each.
+
+Each voyage is placed at its **port** if the port is in the gazetteer, otherwise at
+its **region** point. Voyages whose place is only "Africa, port unspecified" or
+"Americas, port unspecified" cannot be placed and are left off the maps (they
+remain in every non-map chart).
+
+```{python}
+#| label: fig-geocode
+#| fig-cap: "Share of captives placed on the map at port level, at region level, or not placeable."
+rows = []
+for prefix, label, w in [("emb", "Embarkation (Africa)", "embarked"),
+                         ("dis", "Disembarkation (Americas)", "disembarked"),
+                         ("dep", "Voyage departure", "embarked")]:
+    s = d.groupby(f"{prefix}_geo")[w].sum() / d[w].sum()
+    for k, v in s.items():
+        rows.append({"end": label, "precision": k, "share": v})
+g = pd.DataFrame(rows)
+g["precision"] = g["precision"].map({"port": "Port", "region": "Region point", "none": "Not placeable"})
+fig = px.bar(g, y="end", x="share", color="precision", orientation="h",
+             color_discrete_map={"Port": "#2a9d8f", "Region point": "#e9c46a", "Not placeable": "#bbbbbb"},
+             labels={"share": "Share of captives", "end": "", "precision": ""},
+             category_orders={"precision": ["Port", "Region point", "Not placeable"]})
+fig.update_layout(xaxis_tickformat=".0%", height=280, legend_orientation="h", legend_y=-0.3,
+                  margin=dict(l=10, r=10, t=10, b=10))
+fig.show()
+```
+
+::: {.callout-warning}
+Coordinates are approximate, rounded to about 0.01°, and region points are a
+single representative location rather than the centroid of a polygon. They are
+suitable for an Atlantic-scale map; they are not suitable for local-scale analysis.
+:::
+
+## Limitations {#limitations}
+
+- **Documented voyages, not the whole trade.** The database records roughly
+  `{python} c.fmt(d.embarked.sum())` people embarked. SlaveVoyages' separate
+  *Estimates* (about 12.5 million embarked, 10.7 million landed) adjust for
+  voyages with no surviving records. Totals here are lower bounds.
+- **Imputed values.** Embarked and disembarked counts are imputed for many
+  voyages. They are best estimates, not observations.
+- **Uneven coverage.** British and French voyages are well documented; Portuguese,
+  Brazilian and Spanish ones, and the illegal trade after 1807, are less so.
+- **Unknown African origins.** About 22% of captives embarked at places recorded
+  only as "Africa, port unspecified". The African map therefore understates every
+  region somewhat.
+- **Point locations.** Routes are drawn as great-circle arcs between two points.
+  Real ships followed winds and currents and often stopped at several places.
+- **People reduced to numbers.** The records were made by the traders. Captives'
+  names, origins inland and experiences are almost entirely absent. The
+  [African Origins](https://www.slavevoyages.org/past/database) project is one
+  effort to recover individual identities.
+
+## Software
+
+Python (pandas, plotly, folium/Leaflet), R (`haven`) for reading SPSS, and Quarto
+for this website. Code for every figure is available through the **Code** button
+at the top of each page.

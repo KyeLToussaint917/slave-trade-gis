@@ -1,0 +1,88 @@
+---
+title: "Mapping the Middle Passage"
+subtitle: "A geographic and exploratory analysis of the Trans-Atlantic Slave Trade, 1514–1866"
+---
+
+```{python}
+import _common as c
+d = c.load_voyages()
+n_voy = len(d)
+emb = d.embarked.sum()
+dis = d.disembarked.sum()
+deaths = emb - dis
+yr0, yr1 = int(d.year.min()), int(d.year.max())
+n_emb_ports = d.loc[d.embarked > 0, "embark_port"].nunique()
+n_dis_ports = d.loc[d.disembarked > 0, "disembark_port"].nunique()
+```
+
+::: {.stat-row}
+::: {.stat}
+[`{python} f"{n_voy:,}"`]{.num}
+
+[documented voyages]{.lab}
+:::
+::: {.stat}
+[`{python} c.fmt(emb)`]{.num}
+
+[people embarked in Africa (imputed)]{.lab}
+:::
+::: {.stat}
+[`{python} c.fmt(dis)`]{.num}
+
+[people landed alive (imputed)]{.lab}
+:::
+::: {.stat}
+[`{python} c.fmt(deaths)`]{.num}
+
+[deaths at sea, documented voyages]{.lab}
+:::
+::: {.stat}
+[`{python} f"{yr0}–{yr1}"`]{.num}
+
+[span of the records]{.lab}
+:::
+:::
+
+## About this project
+
+Between the early sixteenth and the late nineteenth century, European and American
+ships carried more than twelve million Africans across the Atlantic into slavery.
+The trade was fundamentally **geographic**: it linked hundreds of African coastal
+markets to hundreds of landing places across the Americas, through ports in Europe,
+Brazil and North America that financed and outfitted the ships.
+
+This site uses the **Trans-Atlantic Slave Trade Database** published by
+[SlaveVoyages.org](https://www.slavevoyages.org/) to explore that geography. It
+documents `{python} f"{n_voy:,}"` voyages; for each one it records, where known,
+the ship's flag, where it sailed from, where it bought captives in Africa, where it
+landed them, and how many people were carried and how many died.
+
+Behind each number is a person. The database records most captives only as
+counts, so the charts and maps here aggregate people into totals. That is a limit of
+the source, and it is worth keeping in mind while reading.
+
+## Research questions
+
+1. **When** did the trade grow, peak and decline, and which national carriers drove each phase?
+2. **Where** in Africa were people embarked, and **where** in the Americas were they landed?
+3. **Which routes** (African region → American region) carried the most people, and how did that network change over time?
+4. Did the geographic **centre of gravity** of the trade shift on either side of the Atlantic?
+5. Is **distance** of the Middle Passage related to **mortality** on board?
+
+## How the site is organised
+
+| Page | What it covers |
+|---|---|
+| [Data & Methods](data.qmd) | Source, variables, cleaning, the coordinate gazetteer built for mapping, and data limitations |
+| [Exploratory Analysis](eda.qmd) | Time trends, national carriers, regions, mortality, demography, ship size, resistance, missing data |
+| [Maps](maps.qmd) | Interactive route flow maps, embarkation and landing hotspots, European departure ports, maps by period |
+| [Spatial Analysis](spatial.qmd) | Origin–destination matrix, weighted mean centres and standard distance over time, distance-decay and mortality |
+| [Conclusions](conclusion.qmd) | Findings, limitations and references |
+
+::: {.callout-note}
+## A note on the numbers
+The database covers documented voyages only. The totals above (about
+`{python} c.fmt(emb)` embarked) are lower than SlaveVoyages' own **estimate** of
+roughly 12.5 million people embarked, which adjusts for voyages that left no
+surviving record. See [Data & Methods](data.qmd#limitations).
+:::

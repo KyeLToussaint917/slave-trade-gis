@@ -1,0 +1,66 @@
+---
+title: "Conclusions"
+---
+
+## Findings
+
+**1. Timing.** The trade grew through the seventeenth century and ran at its highest levels from the
+1760s to the 1820s; documented embarkations peak in the 1820s. More than a quarter
+of all documented captives crossed the Atlantic *after* Britain and the United
+States outlawed the trade in 1807–08, carried mostly on Portuguese/Brazilian and
+Spanish/Cuban ships.
+
+**2. Carriers.** Portugal/Brazil and Great Britain together carried most of the
+people in the database, followed by France, Spain, the Netherlands and the United
+States. Brazilian ports, Salvador and Rio de Janeiro, organised voyages on the
+same scale as Liverpool and London.
+
+**3. Geography.** West Central Africa was the largest source region. Brazil and the
+Caribbean received the overwhelming majority of captives; mainland North America
+received a small fraction. The origin–destination matrix shows two largely
+separate systems: a **South Atlantic** system (Angola/Congo and Mozambique to
+Brazil, joined by much of the Bight of Benin) and a **North Atlantic** system
+(Upper Guinea, the Gold Coast and the Bight of Biafra to the Caribbean and North
+America).
+
+**4. Shifting centre.** The weighted mean centre of embarkation moved first south,
+then north, then decisively south over three and a half centuries. The landing
+centre moved from the Spanish Caribbean to the sugar islands, then south to
+Brazil, and finally back north to Cuba. The trade was concentrated in a small
+number of ports at both ends. Concentration was lowest in the late eighteenth
+century and rose again in the illegal nineteenth-century trade.
+
+**5. Distance and death.** Mortality rises with distance, but distance explains
+little of the variation between voyages. Deaths on the Middle Passage depended on
+far more than the geography of the crossing.
+
+## Limitations
+
+- The database covers documented voyages only; its totals are lower bounds on
+  the real trade (see [Data & Methods](data.qmd#limitations)).
+- Many key values are imputed, and mortality, duration and demographic data
+  survive for only a minority of voyages.
+- Locations are approximate points from a hand-built gazetteer. About a fifth of
+  captives can be placed only as "Africa, port unspecified" and are missing from the
+  African maps.
+- Routes are drawn as great circles, not as the wind-driven tracks ships actually
+  sailed.
+- The records describe captives as cargo. They tell us almost nothing about the
+  individuals, their inland origins or their lives.
+
+## Possible extensions
+
+- Join the regions to historical coastline polygons and produce true choropleth maps.
+- Use the *Intra-American* slave trade database to follow people beyond their first landing.
+- Model mortality with voyage duration, crowding and month of departure as predictors.
+- Link to the *African Origins* database to map the inland origins of named individuals.
+
+## References
+
+- SlaveVoyages. *Trans-Atlantic Slave Trade Database*, 2020 release.
+  <https://legacy.slavevoyages.org/voyage/downloads> (accessed November 2026).
+- Eltis, D. & Richardson, D. (2010). *Atlas of the Transatlantic Slave Trade*. Yale University Press.
+- Eltis, D. & Richardson, D. (eds.) (2008). *Extending the Frontiers: Essays on the New
+  Transatlantic Slave Trade Database*. Yale University Press.
+- Klein, H. S. (2010). *The Atlantic Slave Trade* (2nd ed.). Cambridge University Press.
+- Rediker, M. (2007). *The Slave Ship: A Human History*. Viking.
