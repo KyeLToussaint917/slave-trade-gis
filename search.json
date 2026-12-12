@@ -1,0 +1,289 @@
+[
+  {
+    "objectID": "conclusion.html",
+    "href": "conclusion.html",
+    "title": "Conclusions",
+    "section": "",
+    "text": "1. Timing. The trade grew through the seventeenth century and ran at its highest levels from the 1760s to the 1820s; documented embarkations peak in the 1820s. More than a quarter of all documented captives crossed the Atlantic after Britain and the United States outlawed the trade in 1807–08, carried mostly on Portuguese/Brazilian and Spanish/Cuban ships.\n2. Carriers. Portugal/Brazil and Great Britain together carried most of the people in the database, followed by France, Spain, the Netherlands and the United States. Brazilian ports, Salvador and Rio de Janeiro, organised voyages on the same scale as Liverpool and London.\n3. Geography. West Central Africa was the largest source region. Brazil and the Caribbean received the overwhelming majority of captives; mainland North America received a small fraction. The origin–destination matrix shows two largely separate systems: a South Atlantic system (Angola/Congo and Mozambique to Brazil, joined by much of the Bight of Benin) and a North Atlantic system (Upper Guinea, the Gold Coast and the Bight of Biafra to the Caribbean and North America).\n4. Shifting centre. The weighted mean centre of embarkation moved first south, then north, then decisively south over three and a half centuries. The landing centre moved from the Spanish Caribbean to the sugar islands, then south to Brazil, and finally back north to Cuba. The trade was concentrated in a small number of ports at both ends. Concentration was lowest in the late eighteenth century and rose again in the illegal nineteenth-century trade.\n5. Distance and death. Mortality rises with distance, but distance explains little of the variation between voyages. Deaths on the Middle Passage depended on far more than the geography of the crossing."
+  },
+  {
+    "objectID": "conclusion.html#findings",
+    "href": "conclusion.html#findings",
+    "title": "Conclusions",
+    "section": "",
+    "text": "1. Timing. The trade grew through the seventeenth century and ran at its highest levels from the 1760s to the 1820s; documented embarkations peak in the 1820s. More than a quarter of all documented captives crossed the Atlantic after Britain and the United States outlawed the trade in 1807–08, carried mostly on Portuguese/Brazilian and Spanish/Cuban ships.\n2. Carriers. Portugal/Brazil and Great Britain together carried most of the people in the database, followed by France, Spain, the Netherlands and the United States. Brazilian ports, Salvador and Rio de Janeiro, organised voyages on the same scale as Liverpool and London.\n3. Geography. West Central Africa was the largest source region. Brazil and the Caribbean received the overwhelming majority of captives; mainland North America received a small fraction. The origin–destination matrix shows two largely separate systems: a South Atlantic system (Angola/Congo and Mozambique to Brazil, joined by much of the Bight of Benin) and a North Atlantic system (Upper Guinea, the Gold Coast and the Bight of Biafra to the Caribbean and North America).\n4. Shifting centre. The weighted mean centre of embarkation moved first south, then north, then decisively south over three and a half centuries. The landing centre moved from the Spanish Caribbean to the sugar islands, then south to Brazil, and finally back north to Cuba. The trade was concentrated in a small number of ports at both ends. Concentration was lowest in the late eighteenth century and rose again in the illegal nineteenth-century trade.\n5. Distance and death. Mortality rises with distance, but distance explains little of the variation between voyages. Deaths on the Middle Passage depended on far more than the geography of the crossing."
+  },
+  {
+    "objectID": "conclusion.html#limitations",
+    "href": "conclusion.html#limitations",
+    "title": "Conclusions",
+    "section": "Limitations",
+    "text": "Limitations\n\nThe database covers documented voyages only; its totals are lower bounds on the real trade (see Data & Methods).\nMany key values are imputed, and mortality, duration and demographic data survive for only a minority of voyages.\nLocations are approximate points from a hand-built gazetteer. About a fifth of captives can be placed only as “Africa, port unspecified” and are missing from the African maps.\nRoutes are drawn as great circles, not as the wind-driven tracks ships actually sailed.\nThe records describe captives as cargo. They tell us almost nothing about the individuals, their inland origins or their lives."
+  },
+  {
+    "objectID": "conclusion.html#possible-extensions",
+    "href": "conclusion.html#possible-extensions",
+    "title": "Conclusions",
+    "section": "Possible extensions",
+    "text": "Possible extensions\n\nJoin the regions to historical coastline polygons and produce true choropleth maps.\nUse the Intra-American slave trade database to follow people beyond their first landing.\nModel mortality with voyage duration, crowding and month of departure as predictors.\nLink to the African Origins database to map the inland origins of named individuals."
+  },
+  {
+    "objectID": "conclusion.html#references",
+    "href": "conclusion.html#references",
+    "title": "Conclusions",
+    "section": "References",
+    "text": "References\n\nSlaveVoyages. Trans-Atlantic Slave Trade Database, 2020 release. https://legacy.slavevoyages.org/voyage/downloads (accessed November 2026).\nEltis, D. & Richardson, D. (2010). Atlas of the Transatlantic Slave Trade. Yale University Press.\nEltis, D. & Richardson, D. (eds.) (2008). Extending the Frontiers: Essays on the New Transatlantic Slave Trade Database. Yale University Press.\nKlein, H. S. (2010). The Atlantic Slave Trade (2nd ed.). Cambridge University Press.\nRediker, M. (2007). The Slave Ship: A Human History. Viking."
+  },
+  {
+    "objectID": "maps.html",
+    "href": "maps.html",
+    "title": "Maps of the Trans-Atlantic Slave Trade",
+    "section": "",
+    "text": "All maps are interactive: pan, zoom, hover or click a line or circle for details, and use the layer control (top right) to switch layers on and off. Line width and circle area are proportional to the number of people."
+  },
+  {
+    "objectID": "maps.html#map-flows",
+    "href": "maps.html#map-flows",
+    "title": "Maps of the Trans-Atlantic Slave Trade",
+    "section": "Map 1: The Middle Passage, region to region",
+    "text": "Map 1: The Middle Passage, region to region\nEach arc is a great-circle route from an African region of embarkation to a region of landing in the Americas, coloured by the African region. The 80 largest flows are shown.\n\n\n\n\n\nThe map shows two distinct systems. A North Atlantic system ran from Upper Guinea, the Gold Coast and the Bights of Benin and Biafra to the Caribbean and North America. A South Atlantic system ran from West Central Africa and the Bight of Benin to Brazil, and it was the larger of the two."
+  },
+  {
+    "objectID": "maps.html#map-periods",
+    "href": "maps.html#map-periods",
+    "title": "Maps of the Trans-Atlantic Slave Trade",
+    "section": "Map 2: Port-to-port routes by period",
+    "text": "Map 2: Port-to-port routes by period\nUse the layer control to view one period at a time. Each layer shows the 120 largest port-to-port routes in that period.\n\n\n\n\n\nFlipping through the layers shows the network move: from the Spanish Caribbean and Brazil in the early trade, to Jamaica, Barbados and Saint-Domingue in the eighteenth century, and finally to Brazil and Cuba in the illegal trade after 1807."
+  },
+  {
+    "objectID": "maps.html#map-embark",
+    "href": "maps.html#map-embark",
+    "title": "Maps of the Trans-Atlantic Slave Trade",
+    "section": "Map 3: Where people were taken from (African coast)",
+    "text": "Map 3: Where people were taken from (African coast)\n\n\n\n\n\nDashed, faint circles are captives recorded only to a region (“Gold Coast, port unspecified”) and are drawn at the region’s representative point."
+  },
+  {
+    "objectID": "maps.html#map-landing",
+    "href": "maps.html#map-landing",
+    "title": "Maps of the Trans-Atlantic Slave Trade",
+    "section": "Map 4: Where people were landed (the Americas)",
+    "text": "Map 4: Where people were landed (the Americas)\n\n\n\n\n\nSalvador da Bahia and Rio de Janeiro were the two largest landing places in the Americas. Toggle the Heat map layer to see the density of arrivals, which is concentrated in the eastern Caribbean, Jamaica, Hispaniola, Cuba and coastal Brazil."
+  },
+  {
+    "objectID": "maps.html#map-depart",
+    "href": "maps.html#map-depart",
+    "title": "Maps of the Trans-Atlantic Slave Trade",
+    "section": "Map 5: Where the voyages were organised",
+    "text": "Map 5: Where the voyages were organised"
+  },
+  {
+    "objectID": "maps.html#map-triangle",
+    "href": "maps.html#map-triangle",
+    "title": "Maps of the Trans-Atlantic Slave Trade",
+    "section": "Map 6: The “triangular” trade, three legs",
+    "text": "Map 6: The “triangular” trade, three legs\nFor four of the largest home ports, this map draws all three legs of their voyages: outbound (home port → Africa), the Middle Passage (Africa → Americas) and the return (Americas → home port). Bahia’s “triangle” is really a direct shuttle across the South Atlantic.\n\n\n\n\n\nDashed lines are the outbound leg, solid lines the Middle Passage, dotted lines the return. Return legs are drawn to show the pattern; the database records the return port for only some voyages."
+  },
+  {
+    "objectID": "maps.html#map-animation",
+    "href": "maps.html#map-animation",
+    "title": "Maps of the Trans-Atlantic Slave Trade",
+    "section": "Map 7: Animated, decade by decade",
+    "text": "Map 7: Animated, decade by decade\nPress ▶ to watch embarkations (brown, Africa) and landings (teal, Americas) change by decade."
+  },
+  {
+    "objectID": "maps.html#map-mortality",
+    "href": "maps.html#map-mortality",
+    "title": "Maps of the Trans-Atlantic Slave Trade",
+    "section": "Map 8: Mortality by route",
+    "text": "Map 8: Mortality by route\nRoutes from African to American regions, coloured by median mortality on the voyages where it was recorded (routes with at least 15 such voyages).\n\n\n\n\n\nLine width shows how many voyages the median is based on. The deadliest routes run from the Bight of Biafra and Southeast Africa. Routes from Sierra Leone and the Windward Coast had the lowest mortality, and so did West Central Africa to Brazil, despite its length: a reminder that distance is only part of the story (see Spatial Analysis)."
+  },
+  {
+    "objectID": "data.html",
+    "href": "data.html",
+    "title": "Data & Methods",
+    "section": "",
+    "text": "The data come from the Trans-Atlantic Slave Trade Database, the “full version” download on the legacy SlaveVoyages site:\n\nDownload page: https://legacy.slavevoyages.org/voyage/downloads\nFile used: tastdb-exp-2020.sav (SPSS, 2020 release), 36,108 voyages × 274 variables.\n\nThe database was assembled over several decades by David Eltis, David Richardson, Stephen Behrendt, Herbert Klein and many collaborators, from shipping registers, customs records, newspapers and archives on four continents."
+  },
+  {
+    "objectID": "data.html#source",
+    "href": "data.html#source",
+    "title": "Data & Methods",
+    "section": "",
+    "text": "The data come from the Trans-Atlantic Slave Trade Database, the “full version” download on the legacy SlaveVoyages site:\n\nDownload page: https://legacy.slavevoyages.org/voyage/downloads\nFile used: tastdb-exp-2020.sav (SPSS, 2020 release), 36,108 voyages × 274 variables.\n\nThe database was assembled over several decades by David Eltis, David Richardson, Stephen Behrendt, Herbert Klein and many collaborators, from shipping registers, customs records, newspapers and archives on four continents."
+  },
+  {
+    "objectID": "data.html#pipeline",
+    "href": "data.html#pipeline",
+    "title": "Data & Methods",
+    "section": "Pipeline",
+    "text": "Pipeline\n\n\n\n\n\nflowchart LR\n  A[tastdb-exp-2020.sav&lt;br/&gt;SPSS, 274 vars] --&gt;|scripts/01_convert_sav.R&lt;br/&gt;haven| B[voyages_2020_slim.csv&lt;br/&gt;37 vars + text labels]\n  B --&gt;|_common.py| C[clean DataFrame]\n  G[gazetteer.csv&lt;br/&gt;port & region coordinates] --&gt; C\n  C --&gt; E[EDA charts&lt;br/&gt;plotly]\n  C --&gt; M[Maps&lt;br/&gt;folium / Leaflet]\n  C --&gt; S[Spatial statistics&lt;br/&gt;mean centre, distance]\n\n\n\n\n\n\n\nConvert. scripts/01_convert_sav.R reads the SPSS file with haven, keeps the variables below, and writes every coded variable alongside its text label.\nClean. _common.py renames variables, trims labels, and derives decade, quarter-century and period, deaths (embarked − disembarked) and Middle Passage distance.\nGeocode. Each voyage’s purchase place, landing place and departure port is matched to data/gazetteer.csv (see below)."
+  },
+  {
+    "objectID": "data.html#variables-used",
+    "href": "data.html#variables-used",
+    "title": "Data & Methods",
+    "section": "Variables used",
+    "text": "Variables used\n\n\n\n\n\n\n\n\nVariable (SPSS)\nName here\nMeaning\n\n\n\n\nYEARAM\nyear\nYear the voyage arrived with captives (imputed)\n\n\nNATINIMP\nflag\nNational flag of the vessel (imputed, grouped)\n\n\nSLAXIMP\nembarked\nCaptives embarked (imputed)\n\n\nSLAMIMP\ndisembarked\nCaptives disembarked (imputed)\n\n\nMJBYPTIMP / MAJBYIMP\nembark_port / embark_region\nPrincipal place / region of purchase in Africa\n\n\nMJSLPTIMP / MJSELIMP\ndisembark_port / disembark_region\nPrincipal place / region of landing\n\n\nMJSELIMP1\ndisembark_broad\nBroad landing region (Brazil, Caribbean, mainland North America…)\n\n\nPTDEPIMP / DEPTREGIMP\ndepart_port / depart_region\nWhere the voyage began\n\n\nVYMRTRAT\nmortality_rate\nShare of captives who died during the voyage\n\n\nVOYAGE\nmiddle_passage_days\nLength of the Middle Passage in days\n\n\nTONMOD\ntonnage\nStandardised tonnage of the vessel\n\n\nCREW1\ncrew\nCrew at outset\n\n\nMALRAT7, CHILRAT7\nmale_ratio, child_ratio\nShare of captives who were male / children\n\n\nFATE2, FATE4\noutcome_*\nOutcome of the voyage for captives / for owners\n\n\nRESISTANCE\nresistance\nRecorded African resistance\n\n\n\nVariables ending in IMP are imputed by the database editors: when a field is missing, they fill it from related fields on the same voyage (for example, a landing region from the ship’s known itinerary). They are the variables the SlaveVoyages team recommends for aggregate analysis."
+  },
+  {
+    "objectID": "data.html#geocoding-the-gazetteer",
+    "href": "data.html#geocoding-the-gazetteer",
+    "title": "Data & Methods",
+    "section": "Geocoding: the gazetteer",
+    "text": "Geocoding: the gazetteer\nThe download contains place names and codes but no coordinates. To map the data, I built data/gazetteer.csv: approximate latitude/longitude (WGS84) for\n\nthe major ports that together account for about 97% of captives at each end of the voyage, and\nevery African embarkation region, American landing region and departure region, using a representative coastal point for each.\n\nEach voyage is placed at its port if the port is in the gazetteer, otherwise at its region point. Voyages whose place is only “Africa, port unspecified” or “Americas, port unspecified” cannot be placed and are left off the maps (they remain in every non-map chart).\n\n\n\n\n                                                \n\n\nFigure 1: Share of captives placed on the map at port level, at region level, or not placeable.\n\n\n\n\n\n\n\n\n\n\nWarning\n\n\n\nCoordinates are approximate, rounded to about 0.01°, and region points are a single representative location rather than the centroid of a polygon. They are suitable for an Atlantic-scale map; they are not suitable for local-scale analysis."
+  },
+  {
+    "objectID": "data.html#limitations",
+    "href": "data.html#limitations",
+    "title": "Data & Methods",
+    "section": "Limitations",
+    "text": "Limitations\n\nDocumented voyages, not the whole trade. The database records roughly 10.7 million people embarked. SlaveVoyages’ separate Estimates (about 12.5 million embarked, 10.7 million landed) adjust for voyages with no surviving records. Totals here are lower bounds.\nImputed values. Embarked and disembarked counts are imputed for many voyages. They are best estimates, not observations.\nUneven coverage. British and French voyages are well documented; Portuguese, Brazilian and Spanish ones, and the illegal trade after 1807, are less so.\nUnknown African origins. About 22% of captives embarked at places recorded only as “Africa, port unspecified”. The African map therefore understates every region somewhat.\nPoint locations. Routes are drawn as great-circle arcs between two points. Real ships followed winds and currents and often stopped at several places.\nPeople reduced to numbers. The records were made by the traders. Captives’ names, origins inland and experiences are almost entirely absent. The African Origins project is one effort to recover individual identities."
+  },
+  {
+    "objectID": "data.html#software",
+    "href": "data.html#software",
+    "title": "Data & Methods",
+    "section": "Software",
+    "text": "Software\nPython (pandas, plotly, folium/Leaflet), R (haven) for reading SPSS, and Quarto for this website. Code for every figure is available through the Code button at the top of each page."
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Mapping the Middle Passage",
+    "section": "",
+    "text": "36,108\ndocumented voyages\n\n\n10.7 million\npeople embarked in Africa (imputed)\n\n\n9.2 million\npeople landed alive (imputed)\n\n\n1.5 million\ndeaths at sea, documented voyages\n\n\n1514–1866\nspan of the records"
+  },
+  {
+    "objectID": "index.html#about-this-project",
+    "href": "index.html#about-this-project",
+    "title": "Mapping the Middle Passage",
+    "section": "About this project",
+    "text": "About this project\nBetween the early sixteenth and the late nineteenth century, European and American ships carried more than twelve million Africans across the Atlantic into slavery. The trade was fundamentally geographic: it linked hundreds of African coastal markets to hundreds of landing places across the Americas, through ports in Europe, Brazil and North America that financed and outfitted the ships.\nThis site uses the Trans-Atlantic Slave Trade Database published by SlaveVoyages.org to explore that geography. It documents 36,108 voyages; for each one it records, where known, the ship’s flag, where it sailed from, where it bought captives in Africa, where it landed them, and how many people were carried and how many died.\nBehind each number is a person. The database records most captives only as counts, so the charts and maps here aggregate people into totals. That is a limit of the source, and it is worth keeping in mind while reading."
+  },
+  {
+    "objectID": "index.html#research-questions",
+    "href": "index.html#research-questions",
+    "title": "Mapping the Middle Passage",
+    "section": "Research questions",
+    "text": "Research questions\n\nWhen did the trade grow, peak and decline, and which national carriers drove each phase?\nWhere in Africa were people embarked, and where in the Americas were they landed?\nWhich routes (African region → American region) carried the most people, and how did that network change over time?\nDid the geographic centre of gravity of the trade shift on either side of the Atlantic?\nIs distance of the Middle Passage related to mortality on board?"
+  },
+  {
+    "objectID": "index.html#how-the-site-is-organised",
+    "href": "index.html#how-the-site-is-organised",
+    "title": "Mapping the Middle Passage",
+    "section": "How the site is organised",
+    "text": "How the site is organised\n\n\n\nPage\nWhat it covers\n\n\n\n\nData & Methods\nSource, variables, cleaning, the coordinate gazetteer built for mapping, and data limitations\n\n\nExploratory Analysis\nTime trends, national carriers, regions, mortality, demography, ship size, resistance, missing data\n\n\nMaps\nInteractive route flow maps, embarkation and landing hotspots, European departure ports, maps by period\n\n\nSpatial Analysis\nOrigin–destination matrix, weighted mean centres and standard distance over time, distance-decay and mortality\n\n\nConclusions\nFindings, limitations and references\n\n\n\n\n\n\n\n\n\nNoteA note on the numbers\n\n\n\nThe database covers documented voyages only. The totals above (about 10.7 million embarked) are lower than SlaveVoyages’ own estimate of roughly 12.5 million people embarked, which adjusts for voyages that left no surviving record. See Data & Methods."
+  },
+  {
+    "objectID": "eda.html",
+    "href": "eda.html",
+    "title": "Exploratory Data Analysis",
+    "section": "",
+    "text": "Table 1: Summary of key numeric variables (documented voyages).\n\n\n\n\n\n\n\n\n \nN\n% recorded\nMean\nMedian\nMin\nMax\n\n\n\n\nYear of arrival\n36,108\n100%\n1,764.33\n1,773.00\n1,514.00\n1,866.00\n\n\nCaptives embarked\n34,477\n95%\n309.35\n300.00\n0.00\n2,024.00\n\n\nCaptives disembarked\n34,182\n95%\n269.24\n261.00\n0.00\n1,700.00\n\n\nMortality rate\n6,477\n18%\n0.12\n0.07\n0.00\n1.00\n\n\nMiddle Passage (days)\n4,045\n11%\n52.90\n45.00\n1.00\n310.00\n\n\nTonnage (standardised)\n16,704\n46%\n193.83\n182.30\n10.00\n1,269.20\n\n\nCrew at outset\n12,732\n35%\n30.12\n28.00\n0.00\n606.00\n\n\nShare male\n3,941\n11%\n0.65\n0.65\n0.00\n1.00\n\n\nShare children\n4,205\n12%\n0.21\n0.20\n0.00\n1.00\n\n\n\n\n\n\n\n\nTwo things stand out. Counts of captives are available (after imputation) for almost every voyage, but detail on what happened on board (mortality, length of voyage, age and sex of captives) survives for only a minority of voyages. Analyses of those variables rest on a smaller, likely British- and French-weighted, sample.\n\n\n\n\n\n\n                                                \n\n\nFigure 1: Share of voyages with each variable recorded.\n\n\n\n\nFor purchase and landing places, “recorded” here means a specific port, not just “port unspecified”."
+  },
+  {
+    "objectID": "eda.html#overview-of-the-dataset",
+    "href": "eda.html#overview-of-the-dataset",
+    "title": "Exploratory Data Analysis",
+    "section": "",
+    "text": "Table 1: Summary of key numeric variables (documented voyages).\n\n\n\n\n\n\n\n\n \nN\n% recorded\nMean\nMedian\nMin\nMax\n\n\n\n\nYear of arrival\n36,108\n100%\n1,764.33\n1,773.00\n1,514.00\n1,866.00\n\n\nCaptives embarked\n34,477\n95%\n309.35\n300.00\n0.00\n2,024.00\n\n\nCaptives disembarked\n34,182\n95%\n269.24\n261.00\n0.00\n1,700.00\n\n\nMortality rate\n6,477\n18%\n0.12\n0.07\n0.00\n1.00\n\n\nMiddle Passage (days)\n4,045\n11%\n52.90\n45.00\n1.00\n310.00\n\n\nTonnage (standardised)\n16,704\n46%\n193.83\n182.30\n10.00\n1,269.20\n\n\nCrew at outset\n12,732\n35%\n30.12\n28.00\n0.00\n606.00\n\n\nShare male\n3,941\n11%\n0.65\n0.65\n0.00\n1.00\n\n\nShare children\n4,205\n12%\n0.21\n0.20\n0.00\n1.00\n\n\n\n\n\n\n\n\nTwo things stand out. Counts of captives are available (after imputation) for almost every voyage, but detail on what happened on board (mortality, length of voyage, age and sex of captives) survives for only a minority of voyages. Analyses of those variables rest on a smaller, likely British- and French-weighted, sample.\n\n\n\n\n\n\n                                                \n\n\nFigure 1: Share of voyages with each variable recorded.\n\n\n\n\nFor purchase and landing places, “recorded” here means a specific port, not just “port unspecified”."
+  },
+  {
+    "objectID": "eda.html#the-trade-over-time",
+    "href": "eda.html#the-trade-over-time",
+    "title": "Exploratory Data Analysis",
+    "section": "1. The trade over time",
+    "text": "1. The trade over time\n\n\n\n\n                                                \n\n\nFigure 2: Captives embarked per decade, by national flag of the carrying vessel.\n\n\n\n\nThe trade grew slowly in the sixteenth and early seventeenth centuries, accelerated with the sugar boom in the Caribbean after 1650, and peaked in the 1820s, when documented voyages embarked about 819 thousand people in a single decade. It did not end with British and US abolition in 1807–08: about 33% of all documented captives were embarked after 1800, overwhelmingly on Portuguese/Brazilian and Spanish/Cuban ships.\n\n\n\n\n                                                \n\n\nFigure 3: Share of captives carried by each flag, by period.\n\n\n\n\n\n\n\n\nTable 2: Voyages and captives by national flag.\n\n\n\n\n\n\n\n\n \nvoyages\nembarked\ndisembarked\nfirst\nlast\nshare\ndied %\n\n\nflag\n \n \n \n \n \n \n \n\n\n\n\nPortugal / Brazil\n11,363\n3,896,301\n3,481,745\n1514\n1866\n36.5%\n10.6%\n\n\nGreat Britain\n12,015\n3,088,846\n2,600,833\n1563\n1811\n29.0%\n15.8%\n\n\nFrance\n4,204\n1,309,673\n1,114,946\n1571\n1864\n12.3%\n14.9%\n\n\nUnknown\n2,188\n718,851\n592,637\n1520\n1866\n6.7%\n17.6%\n\n\nNetherlands\n1,707\n597,026\n512,115\n1596\n1829\n5.6%\n14.2%\n\n\nSpain / Uruguay\n1,928\n569,315\n497,888\n1526\n1865\n5.3%\n12.5%\n\n\nUSA\n2,275\n377,882\n313,239\n1645\n1864\n3.5%\n17.1%\n\n\nDenmark / Baltic\n412\n103,988\n86,416\n1606\n1858\n1.0%\n16.9%\n\n\nOther\n16\n3,686\n3,176\n1649\n1860\n0.0%\n13.8%"
+  },
+  {
+    "objectID": "eda.html#where-people-were-taken-from",
+    "href": "eda.html#where-people-were-taken-from",
+    "title": "Exploratory Data Analysis",
+    "section": "2. Where people were taken from",
+    "text": "2. Where people were taken from\n\n\n\n\n                                                \n\n\nFigure 4: Captives embarked by African region (documented voyages).\n\n\n\n\n\n\n\n\n                                                \n\n\nFigure 5: Captives embarked by African region per quarter-century (known regions only).\n\n\n\n\nWest Central Africa (the Congo–Angola coast, centred on Luanda, Benguela, Cabinda and Malembo) was the largest single source throughout the trade. The Bight of Benin (“Slave Coast”), the Bight of Biafra and the Gold Coast became major sources in the eighteenth century; Southeast Africa (Mozambique) became important only in the nineteenth.\n\n\n\n\n                                                \n\n\nFigure 6: Top 15 named places of purchase in Africa."
+  },
+  {
+    "objectID": "eda.html#where-people-were-landed",
+    "href": "eda.html#where-people-were-landed",
+    "title": "Exploratory Data Analysis",
+    "section": "3. Where people were landed",
+    "text": "3. Where people were landed\n\n\n\n\n                                                \n\n\nFigure 7: Captives landed by broad region of disembarkation.\n\n\n\n\nBrazil received about 36% of all documented arrivals, more than any other region, and the Caribbean as a whole received the largest share. Mainland North America, the future United States and Canada, received only about 3.5%.\n\n\n\n\n                                                \n\n\nFigure 8: Top 20 regions of disembarkation.\n\n\n\n\n\n\n\n\n                                                \n\n\nFigure 9: Captives landed in each broad region per quarter-century."
+  },
+  {
+    "objectID": "eda.html#where-the-voyages-began",
+    "href": "eda.html#where-the-voyages-began",
+    "title": "Exploratory Data Analysis",
+    "section": "4. Where the voyages began",
+    "text": "4. Where the voyages began\n\n\n\n\n                                                \n\n\nFigure 10: Top 15 ports where slaving voyages were organised and began.\n\n\n\n\nThe trade was not only a European enterprise. Bahia and Rio de Janeiro organised voyages that carried as many people as Liverpool and London: the South Atlantic trade between Brazil and Angola ran directly, without touching Europe."
+  },
+  {
+    "objectID": "eda.html#mortality-on-the-middle-passage",
+    "href": "eda.html#mortality-on-the-middle-passage",
+    "title": "Exploratory Data Analysis",
+    "section": "5. Mortality on the Middle Passage",
+    "text": "5. Mortality on the Middle Passage\n\n\n\n\n                                                \n\n\nFigure 11: Distribution of voyage mortality rates (voyages with mortality recorded).\n\n\n\n\n\n\n\n\n                                                \n\n\nFigure 12: Mortality rate by decade: median and interquartile range (decades with ≥ 20 voyages).\n\n\n\n\n\n\n\n\n                                                \n\n\nFigure 13: Mortality rate by African region of embarkation.\n\n\n\n\nMedian mortality fell from the seventeenth century to the early nineteenth, but individual voyages remained catastrophic throughout: one in four recorded voyages lost more than 16% of the people on board. Voyages from the Bight of Biafra and Southeast Africa had the highest typical mortality; the long voyage around the Cape of Good Hope from Mozambique is one reason (see Spatial Analysis).\n\n\n\n\n                                                \n\n\nFigure 14: Length of the Middle Passage vs. mortality (each point a voyage)."
+  },
+  {
+    "objectID": "eda.html#who-was-carried",
+    "href": "eda.html#who-was-carried",
+    "title": "Exploratory Data Analysis",
+    "section": "6. Who was carried",
+    "text": "6. Who was carried\n\n\n\n\n                                                \n\n\nFigure 15: Share of captives who were male and who were children, by quarter-century (voyages with age/sex data).\n\n\n\n\nRoughly two in three captives were male. The share of children rose sharply in the late eighteenth and nineteenth centuries, a trend historians link to changing supply in Africa and planters’ demand."
+  },
+  {
+    "objectID": "eda.html#ships",
+    "href": "eda.html#ships",
+    "title": "Exploratory Data Analysis",
+    "section": "7. Ships",
+    "text": "7. Ships\n\n\n\n\n                                                \n\n\nFigure 16: Captives embarked against vessel tonnage, coloured by period.\n\n\n\n\n\n\n\n\n                                                \n\n\nFigure 17: Median captives embarked per ton of ship, by decade (≥ 20 voyages).\n\n\n\n\nLarger ships carried more people, but crowding (captives per ton) varied a lot. It fell after British regulation (Dolben’s Act, 1788) and rose again in the illegal nineteenth-century trade."
+  },
+  {
+    "objectID": "eda.html#outcomes-and-resistance",
+    "href": "eda.html#outcomes-and-resistance",
+    "title": "Exploratory Data Analysis",
+    "section": "8. Outcomes and resistance",
+    "text": "8. Outcomes and resistance\n\n\n\n\n                                                \n\n\nFigure 18: Outcome of voyages for the captives on board.\n\n\n\n\n\n\n\n\n                                                \n\n\nFigure 19: Recorded acts of African resistance per 1,000 voyages, by African region of embarkation.\n\n\n\n\nThe database records resistance on 571 voyages, including 460 shipboard insurrections. These are only the cases that made it into the record; actual resistance was far more common. Voyages from Upper Guinea (Senegambia, Sierra Leone and the Windward Coast) show the highest recorded rates, several times those from West Central Africa."
+  },
+  {
+    "objectID": "eda.html#key-eda-takeaways",
+    "href": "eda.html#key-eda-takeaways",
+    "title": "Exploratory Data Analysis",
+    "section": "Key EDA takeaways",
+    "text": "Key EDA takeaways\n\nThe trade ran at its highest levels from the 1760s to the 1820s, with documented embarkations peaking in the 1820s, long after British and US abolition.\nPortugal/Brazil and Great Britain carried most captives; Brazilian ports were major organisers of the trade in their own right.\nWest Central Africa was the largest source region, and Brazil and the Caribbean the largest destinations.\nData on conditions aboard ship (mortality, age, sex) are sparse, and conclusions drawn from them should be treated with care."
+  },
+  {
+    "objectID": "spatial.html",
+    "href": "spatial.html",
+    "title": "Spatial Analysis",
+    "section": "",
+    "text": "This page moves from describing the data to measuring its geography: how people flowed between regions, how the trade’s centre moved, how concentrated it was, and whether distance shaped death."
+  },
+  {
+    "objectID": "spatial.html#origindestination-matrix",
+    "href": "spatial.html#origindestination-matrix",
+    "title": "Spatial Analysis",
+    "section": "1. Origin–destination matrix",
+    "text": "1. Origin–destination matrix\n\n\n\n\n                                                \n\n\nFigure 1: Share of each African region’s captives landed in each broad region of the Americas (rows sum to 100%).\n\n\n\n\nThe matrix is strongly patterned. West Central Africa and Southeast Africa sent most of their captives to Brazil; Upper Guinea and the Gold Coast sent theirs mainly to the British and French Caribbean and North America. Cramér’s V for the association between African region and American destination is 0.25, computed on counts in units of 100 people to avoid inflating significance. A value of this size indicates a moderate-to-strong association; Senegambia is the main exception, splitting its captives between the Caribbean, Brazil and the Spanish mainland. Where a person was taken from largely determined where they arrived."
+  },
+  {
+    "objectID": "spatial.html#the-moving-centre-of-the-trade",
+    "href": "spatial.html#the-moving-centre-of-the-trade",
+    "title": "Spatial Analysis",
+    "section": "2. The moving centre of the trade",
+    "text": "2. The moving centre of the trade\nFor each quarter-century I compute the weighted mean centre of embarkation (weighted by people embarked) and of landing (weighted by people landed). It is the spherical average of the point locations. I also compute the standard distance: the weighted root-mean-square great-circle distance of all locations from that centre, a measure of how dispersed the trade was.\n\n\n\n\n                                                \n\n\nFigure 2: Weighted mean centre of embarkation and landing by quarter-century (labels show the starting year).\n\n\n\n\n\n\n\n\n                                                \n\n\nFigure 3: Latitude of the weighted mean centre and standard distance over time.\n\n\n\n\nOn the African side, the centre began north of the equator (Senegambia and Upper Guinea dominated the earliest trade), moved south as Angola rose after 1600, and swung back north from the mid-seventeenth century with the growth of the Gold Coast and the Bights of Benin and Biafra. It reached its northernmost point in the quarter-century from 1550 and its southernmost from 1825, after West Central and Southeast Africa came to dominate the illegal nineteenth-century trade.\nOn the American side, the centre moved from the Spanish Caribbean into the eastern Caribbean during the sugar revolution, and then south toward Brazil, reaching its southernmost point in the quarter-century from 1825. In the final years (1850–1866), after Brazil closed its ports, the centre jumped back north to Cuba, the last major market."
+  },
+  {
+    "objectID": "spatial.html#spatial-concentration",
+    "href": "spatial.html#spatial-concentration",
+    "title": "Spatial Analysis",
+    "section": "3. Spatial concentration",
+    "text": "3. Spatial concentration\nWas the trade spread across many ports or concentrated in a few? I use the Herfindahl–Hirschman Index (HHI = Σ sᵢ², where sᵢ is each named port’s share of captives in a period). HHI near 0 means many small ports; near 1 means one dominant port. Only voyages with a named port are included.\n\n\n\n\n                                                \n\n\nFigure 4: Concentration of the trade across named ports (HHI) by quarter-century.\n\n\n\n\n\n\n\n\n                                                \n\n\nFigure 5: Lorenz curves: cumulative share of captives against cumulative share of named ports.\n\n\n\n\nBoth ends of the trade were highly concentrated: a small number of ports, such as Luanda, Whydah, Bonny, Salvador and Rio de Janeiro, handled most of the people. Over time, concentration followed a U-shape. It was very high in the sixteenth century, when few ports are documented. It fell to its lowest point in the second half of the eighteenth century, when hundreds of ports took part. It rose again in the nineteenth century, as the illegal trade funnelled through fewer outlets, especially Luanda, Rio de Janeiro and Bahia."
+  },
+  {
+    "objectID": "spatial.html#distance-and-death",
+    "href": "spatial.html#distance-and-death",
+    "title": "Spatial Analysis",
+    "section": "4. Distance and death",
+    "text": "4. Distance and death\nDoes a longer Middle Passage mean higher mortality? For each voyage with mortality recorded, I compute the great-circle distance between its mapped embarkation and landing points.\n\n\n\n\n                                                \n\n\nFigure 6: Mortality rate by Middle Passage distance (1,000 km bins with at least 20 voyages).\n\n\n\n\n\n\n\n\nTable 1: OLS regression of voyage mortality rate (percentage points) on distance, period and flag.\n\n\n\n\n\n\n\n\n \ncoef\nstd err\np\n\n\n\n\nIntercept\n1.80\n4.17\n0.666\n\n\nDistance (per 1,000 km)\n0.74\n0.12\n0.000\n\n\nFlag: France\n0.67\n0.61\n0.278\n\n\nFlag: Netherlands\n-0.94\n1.10\n0.394\n\n\nFlag: Other\n4.05\n1.21\n0.001\n\n\nFlag: Portugal / Brazil\n-0.48\n0.62\n0.435\n\n\nFlag: Spain / Uruguay\n5.65\n1.45\n0.000\n\n\nFlag: USA\n5.16\n1.00\n0.000\n\n\n\n\n\n\n\n\nFlags are compared with Great Britain; period fixed effects are included but not shown.\nThe rank correlation between distance and mortality is ρ = 0.17, with 6,034 voyages. In the regression, which controls for period (fixed effects, not shown) and flag, each additional 1,000 km of sailing is associated with +0.74 percentage points of mortality (95% CI 0.50 to 0.98; robust standard errors; R² = 0.08).\nDistance matters, but it explains only a small part of the variation. The low R² shows that conditions in Africa before departure, disease outbreaks on board, crowding and the length of time spent at sea mattered more. Voyage duration is a more direct exposure measure than distance:\n\n\n\n\n                                                \n\n\nFigure 7: Great-circle distance against Middle Passage duration, by African region of embarkation.\n\n\n\n\nThe median crossing covered about 145 km per day in a straight line. Real ships sailed longer, wind-driven routes, so this understates their actual speed."
+  }
+]
